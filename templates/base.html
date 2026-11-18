@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}RentaSpace{% endblock %}</title><link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="{% url 'home' %}">RentaSpace</a>
+  {% if user.is_authenticated %}
+    {% if user.is_admin_role %}<a class="link" href="{% url 'dashboard_admin' %}">Admin Dashboard</a>
+    {% elif user.is_owner %}<a class="link" href="{% url 'dashboard_owner' %}">My Business</a>
+    {% else %}<a class="link" href="{% url 'dashboard_customer' %}">My Rentals</a>{% endif %}
+    <a class="link" href="{% url 'profile' %}">Profile</a>
+    <span class="spacer"></span>
+    <span class="muted">{{ user.display_name }} <span class="badge">{{ user.get_role_display }}</span></span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn sec sm" type="submit">Log out</button></form>
+  {% else %}
+    <span class="spacer"></span>
+    <a class="link" href="{% url 'login' %}">Log in</a><a class="btn sm" href="{% url 'register' %}">Sign up</a>
+  {% endif %}
+</div></nav>
+<main class="container">
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body></html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Business Dashboard{% endblock %}
+{% block content %}
+<h1>{{ user.business_name|default:"My Business" }}</h1>
+{% if user.verification_status == 'pending' %}<div class="msg warning">Your documents are under review. Listings will be enabled once an admin approves your business.</div>
+{% elif user.verification_status == 'rejected' %}<div class="msg danger">Your verification was rejected. Please contact support.</div>
+{% else %}<div class="msg success">Your business is verified.</div>{% endif %}
+<div class="grid">
+  <div class="card tile"><h2>Storefront</h2><p class="muted">Customize your branded store. (Coming soon)</p></div>
+  <div class="card tile"><h2>Listings</h2><p class="muted">Add and manage rental items. (Coming soon)</p></div>
+  <div class="card tile"><h2>Bookings</h2><p class="muted">Manage reservations and availability. (Coming soon)</p></div>
+  <div class="card tile"><h2>Payments</h2><p class="muted">Track rental payments. (Coming soon)</p></div>
+  <div class="card"><h2>Profile</h2><p class="muted">Keep your details up to date.</p><a class="btn sec sm" href="{% url 'profile' %}">View profile</a></div>
+</div>
+{% endblock %}

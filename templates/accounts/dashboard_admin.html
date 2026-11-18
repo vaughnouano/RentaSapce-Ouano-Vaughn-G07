@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<div class="grid">
+  <div class="card"><div class="muted">Business owners</div><div class="stat">{{ count_owners }}</div></div>
+  <div class="card"><div class="muted">Customers</div><div class="stat">{{ count_customers }}</div></div>
+  <div class="card"><div class="muted">Pending verification</div><div class="stat">{{ count_pending }}</div></div>
+</div>
+<div class="card" style="margin-top:1rem"><h2>Business verification queue</h2>
+{% if pending %}<table><tr><th>Business</th><th>Owner</th><th>Documents</th><th></th></tr>
+{% for o in pending %}<tr><td>{{ o.business_name }}</td><td>{{ o.display_name }}<br><span class="muted">{{ o.email }}</span></td>
+<td><a href="{% url 'verification_document' o.pk 'id' %}" target="_blank">Valid ID</a> · <a href="{% url 'verification_document' o.pk 'proof' %}" target="_blank">Proof of ownership</a></td>
+<td><div class="row">
+<form method="post" action="{% url 'verify_owner' o.pk 'approve' %}">{% csrf_token %}<button class="btn ok sm">Approve</button></form>
+<form method="post" action="{% url 'verify_owner' o.pk 'reject' %}">{% csrf_token %}<button class="btn bad sm">Reject</button></form></div></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No businesses awaiting review.</p>{% endif %}</div>
+<div class="card" style="margin-top:1rem"><h2>Recent users</h2><table><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th></tr>
+{% for u in recent_users %}<tr><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.get_role_display }}</td><td>{% if u.is_owner %}<span class="badge {{ u.verification_status }}">{{ u.get_verification_status_display }}</span>{% else %}-{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

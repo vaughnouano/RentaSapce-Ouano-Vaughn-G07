@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="card wide"><h1>My profile</h1>
+<div class="row" style="margin-bottom:1rem">
+  {% if profile_user.profile_photo %}<img class="avatar" src="{{ profile_user.profile_photo.url }}" alt="Profile photo">
+  {% else %}<div class="avatar">{{ profile_user.username|slice:":1"|upper }}</div>{% endif %}
+  <div><strong style="font-size:1.2rem">{{ profile_user.display_name }}</strong><br><span class="badge">{{ profile_user.get_role_display }}</span></div>
+</div>
+<dl>
+  <dt>Username</dt><dd>{{ profile_user.username }}</dd>
+  <dt>Email</dt><dd>{{ profile_user.email }}</dd>
+  <dt>Contact number</dt><dd>{{ profile_user.phone|default:"-" }}</dd>
+  {% if profile_user.is_owner %}<dt>Business</dt><dd>{{ profile_user.business_name }}</dd>
+  <dt>Verification</dt><dd><span class="badge {{ profile_user.verification_status }}">{{ profile_user.get_verification_status_display }}</span></dd>{% endif %}
+  <dt>Member since</dt><dd>{{ profile_user.date_joined|date:"M d, Y" }}</dd>
+</dl>
+<p style="margin-top:1.25rem"><a class="btn" href="{% url 'profile_edit' %}">Edit profile</a> <a class="btn sec" href="{% url 'password_change' %}">Change password</a></p></div>
+{% endblock %}
