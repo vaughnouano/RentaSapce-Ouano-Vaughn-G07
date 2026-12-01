@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Reservation #{{ booking.pk }} - RentaSpace{% endblock %}
+{% block content %}
+<div class="card wide">
+  <div class="row" style="justify-content:space-between;margin-bottom:1rem">
+    <h1 style="margin:0">Reservation #{{ booking.pk }}</h1>
+    <span class="badge {{ booking.status }}">{{ booking.get_status_display }}</span>
+  </div>
+
+  <dl>
+    <dt>Rental item</dt>
+    <dd><a href="{% url 'item_detail' booking.item.pk %}"><strong>{{ booking.item.title }}</strong></a></dd>
+    <dt>Business</dt>
+    <dd><a href="{% url 'storefront_detail' booking.item.owner.pk %}">{{ booking.item.storefront.name|default:booking.item.owner.business_name|default:booking.item.owner.display_name }}</a></dd>
+    <dt>Customer</dt>
+    <dd>{{ booking.customer.display_name }} ({{ booking.customer.email }})</dd>
+    <dt>Rental dates</dt>
+    <dd>{{ booking.start_date }} to {{ booking.end_date }} ({{ booking.rental_days }} day{{ booking.rental_days|pluralize }})</dd>
+    <dt>Quantity</dt>
+    <dd>{{ booking.quantity }} unit{{ booking.quantity|pluralize }}</dd>
+    <dt>Daily rate</dt>
+    <dd>&#8369;{{ booking.item.daily_rate|floatformat:2 }}</dd>
+    <dt>Total price</dt>
+    <dd><strong class="price-tag">&#8369;{{ booking.total_price|floatformat:2 }}</strong></dd>
+    {% if booking.notes %}
+      <dt>Customer notes</dt>
+      <dd>{{ booking.notes|linebreaksbr }}</dd>
+    {% endif %}
+    {% if booking.item.rental_terms %}
+      <dt>Rental terms</dt>
+      <dd class="muted">{{ booking.item.rental_terms|linebreaksbr }}</dd>
+    {% endif %}
+  </dl>
+
+  <div class="row" style="margin-top:1.5rem">
+    {% if user == booking.customer %}
+      {% if booking.status == 'pending' %}
+        <a class="btn" href="{% url 'booking_edit' booking.pk %}">Edit reservation</a>
+        <a class="btn bad" href="{% url 'booking_delete' booking.pk %}">Cancel reservation</a>
+      {% endif %}
+      <a class="btn sec" href="{% url 'my_bookings' %}">Back to my bookings</a>
+    {% elif user == booking.item.owner %}
+      {% if booking.status == 'pending' %}
+        <form method="post" action="{% url 'booking_update_status' booking.pk 'confirm' %}">
+          {% csrf_token %}<input type="hidden" name="next" value="detail">
+          <button class="btn ok" type="submit">Confirm</button>
+        </form>
+        <form method="post" action="{% url 'booking_update_status' booking.pk 'reject' %}">
+          {% csrf_token %}<input type="hidden" name="next" value="detail">
+          <button class="btn bad" type="submit">Reject</button>
+        </form>
+      {% elif booking.status == 'confirmed' %}
+        <form method="post" action="{% url 'booking_update_status' booking.pk 'complete' %}">
+          {% csrf_token %}<input type="hidden" name="next" value="detail">
+          <button class="btn ok" type="submit">Mark Completed</button>
+        </form>
+        <form method="post" action="{% url 'booking_update_status' booking.pk 'cancel' %}">
+          {% csrf_token %}<input type="hidden" name="next" value="detail">
+          <button class="btn bad" type="submit">Cancel</button>
+        </form>
+      {% endif %}
+      <a class="btn sec" href="{% url 'owner_bookings' %}">Back to bookings</a>
+    {% else %}
+      <a class="btn sec" href="{% url 'dashboard_admin' %}">Back to Admin Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

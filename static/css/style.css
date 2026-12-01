@@ -23,7 +23,7 @@ h1{margin:.2rem 0 1rem;font-size:1.6rem}h2{font-size:1.15rem;margin:0 0 .75rem}
 .grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .stat{font-size:2rem;font-weight:800;color:var(--brand)}.muted{color:var(--muted)}
 .badge{display:inline-block;padding:.1rem .6rem;border-radius:999px;font-size:.78rem;font-weight:600;background:#e0e7ff;color:#3730a3}
-.badge.approved{background:#dcfce7;color:#166534}.badge.pending{background:#fef3c7;color:#92400e}.badge.rejected{background:#fee2e2;color:#991b1b}
+.badge.approved,.badge.confirmed,.badge.completed{background:#dcfce7;color:#166534}.badge.pending{background:#fef3c7;color:#92400e}.badge.rejected,.badge.cancelled{background:#fee2e2;color:#991b1b}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);font-size:.92rem}
 .avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;color:#6b7280}
 .row{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.hero{text-align:center;padding:3rem 1rem}.hero h1{font-size:2.4rem}

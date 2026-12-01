@@ -1,8 +1,9 @@
 from decimal import Decimal
 
 from django import forms
+from django.utils import timezone
 
-from .models import RentalItem, Storefront
+from .models import Booking, RentalItem, Storefront
 
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
 ALLOWED_IMAGE_EXT = {"jpg", "jpeg", "png", "webp"}
@@ -84,3 +85,49 @@ class RentalItemForm(forms.ModelForm):
 
     def clean_photo(self):
         return validate_image_upload(self.cleaned_data.get("photo"))
+
+
+class BookingForm(forms.ModelForm):
+    class Meta:
+        model = Booking
+        fields = ("start_date", "end_date", "quantity", "notes")
+        widgets = {
+            "start_date": forms.DateInput(attrs={"type": "date"}),
+            "end_date": forms.DateInput(attrs={"type": "date"}),
+            "notes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+    def __init__(self, *args, item=None, **kwargs):
+        self.item = item
+        super().__init__(*args, **kwargs)
+        if not self.item and self.instance and self.instance.item_id:
+            self.item = self.instance.item
+        for name in ("start_date", "end_date", "quantity"):
+            self.fields[name].required = True
+        _style_fields(self)
+
+    def clean(self):
+        cleaned = super().clean()
+        start_date = cleaned.get("start_date")
+        end_date = cleaned.get("end_date")
+        quantity = cleaned.get("quantity")
+
+        today = timezone.localdate()
+        if start_date and start_date < today:
+            self.add_error("start_date", "Start date cannot be in the past.")
+        if start_date and end_date and end_date < start_date:
+            self.add_error("end_date", "End date must be on or after the start date.")
+        if quantity is not None and quantity < 1:
+            self.add_error("quantity", "Quantity must be at least 1 unit.")
+
+        if self.item and start_date and end_date and end_date >= start_date and quantity and quantity >= 1:
+            exclude_pk = self.instance.pk if self.instance and self.instance.pk else None
+            available = self.item.available_quantity_for_range(
+                start_date, end_date, exclude_booking_pk=exclude_pk
+            )
+            if quantity > available:
+                raise forms.ValidationError(
+                    f"Only {available} unit(s) available from {start_date} to {end_date}. "
+                    "Please choose different dates or fewer units."
+                )
+        return cleaned

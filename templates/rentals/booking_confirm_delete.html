@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cancel Reservation #{{ booking.pk }} - RentaSpace{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Cancel Reservation #{{ booking.pk }}</h1>
+  <p>Are you sure you want to cancel your reservation for <strong>{{ booking.item.title }}</strong> ({{ booking.start_date }} to {{ booking.end_date }})?</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="row">
+      <button class="btn bad" type="submit">Yes, cancel reservation</button>
+      <a class="btn sec" href="{% url 'booking_detail' booking.pk %}">Keep reservation</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
