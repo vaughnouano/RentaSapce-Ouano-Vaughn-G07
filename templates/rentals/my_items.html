@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Rental Listings - RentaSpace{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;margin-bottom:1rem">
+  <div>
+    <h1 style="margin-bottom:.25rem">My Rental Listings</h1>
+    <p class="muted" style="margin:0">Add, edit, and manage your rental inventory from one dashboard.</p>
+  </div>
+  {% if user.verification_status == 'approved' %}
+    <a class="btn" href="{% url 'item_create' %}">+ Add rental item</a>
+  {% endif %}
+</div>
+
+{% if user.verification_status != 'approved' %}
+  <div class="msg warning">Your business verification is currently <strong>{{ user.get_verification_status_display }}</strong>. Adding new listings is enabled once an admin approves your business.</div>
+{% endif %}
+
+<div class="card">
+{% if items %}
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Category</th>
+      <th>Daily Rate</th>
+      <th>Units</th>
+      <th>Location</th>
+      <th>Status</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td><a href="{% url 'item_detail' item.pk %}"><strong>{{ item.title }}</strong></a></td>
+      <td>{{ item.category.name }}</td>
+      <td>&#8369;{{ item.daily_rate|floatformat:2 }}</td>
+      <td>{{ item.quantity }}</td>
+      <td>{{ item.location }}</td>
+      <td>
+        {% if item.is_active %}<span class="badge approved">Active</span>
+        {% else %}<span class="badge rejected">Inactive</span>{% endif %}
+      </td>
+      <td>
+        <div class="row" style="gap:.4rem">
+          <a class="btn sec sm" href="{% url 'item_edit' item.pk %}">Edit</a>
+          <a class="btn bad sm" href="{% url 'item_delete' item.pk %}">Delete</a>
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted" style="margin:0">You have not added any rental items yet.</p>
+{% endif %}
+</div>
+{% endblock %}

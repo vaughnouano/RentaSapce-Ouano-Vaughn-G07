@@ -6,8 +6,24 @@
 {% elif user.verification_status == 'rejected' %}<div class="msg danger">Your verification was rejected. Please contact support.</div>
 {% else %}<div class="msg success">Your business is verified.</div>{% endif %}
 <div class="grid">
-  <div class="card tile"><h2>Storefront</h2><p class="muted">Customize your branded store. (Coming soon)</p></div>
-  <div class="card tile"><h2>Listings</h2><p class="muted">Add and manage rental items. (Coming soon)</p></div>
+  <div class="card">
+    <h2>Storefront</h2>
+    <p class="muted">Customize your branded online store.</p>
+    <div class="row" style="gap:.5rem">
+      <a class="btn sm" href="{% url 'storefront_edit' %}">Edit storefront</a>
+      <a class="btn sec sm" href="{% url 'storefront_detail' user.pk %}">View</a>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Listings</h2>
+    <p class="muted">Add and manage rental items.</p>
+    <div class="row" style="gap:.5rem">
+      <a class="btn sm" href="{% url 'my_items' %}">Manage listings</a>
+      {% if user.verification_status == 'approved' %}
+        <a class="btn sec sm" href="{% url 'item_create' %}">+ Add item</a>
+      {% endif %}
+    </div>
+  </div>
   <div class="card tile"><h2>Bookings</h2><p class="muted">Manage reservations and availability. (Coming soon)</p></div>
   <div class="card tile"><h2>Payments</h2><p class="muted">Track rental payments. (Coming soon)</p></div>
   <div class="card"><h2>Profile</h2><p class="muted">Keep your details up to date.</p><a class="btn sec sm" href="{% url 'profile' %}">View profile</a></div>

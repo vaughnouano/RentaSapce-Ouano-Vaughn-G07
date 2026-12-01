@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Listing{% else %}Add Rental Item{% endif %} - RentaSpace{% endblock %}
+{% block content %}
+<div class="card wide">
+  <h1>{% if is_edit %}Edit Rental Item{% else %}Add Rental Item{% endif %}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="field">
+      {% if field.field.widget.input_type == "checkbox" %}
+        <label style="display:flex;align-items:center;gap:.5rem;font-weight:600">
+          {{ field }} {{ field.label }}
+        </label>
+      {% else %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+      {% endif %}
+      {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+      {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="row">
+      <button class="btn" type="submit">{% if is_edit %}Save changes{% else %}Publish listing{% endif %}</button>
+      <a class="btn sec" href="{% url 'my_items' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
