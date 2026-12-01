@@ -6,6 +6,8 @@
   <div class="card"><div class="muted">Business owners</div><div class="stat">{{ count_owners }}</div></div>
   <div class="card"><div class="muted">Customers</div><div class="stat">{{ count_customers }}</div></div>
   <div class="card"><div class="muted">Pending verification</div><div class="stat">{{ count_pending }}</div></div>
+  <div class="card"><div class="muted">Active listings</div><div class="stat">{{ count_items }}</div></div>
+  <div class="card"><div class="muted">Total bookings</div><div class="stat">{{ count_bookings }}</div></div>
 </div>
 <div class="card" style="margin-top:1rem"><h2>Business verification queue</h2>
 {% if pending %}<table><tr><th>Business</th><th>Owner</th><th>Documents</th><th></th></tr>
@@ -17,4 +19,17 @@
 {% else %}<p class="muted">No businesses awaiting review.</p>{% endif %}</div>
 <div class="card" style="margin-top:1rem"><h2>Recent users</h2><table><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th></tr>
 {% for u in recent_users %}<tr><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.get_role_display }}</td><td>{% if u.is_owner %}<span class="badge {{ u.verification_status }}">{{ u.get_verification_status_display }}</span>{% else %}-{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="card" style="margin-top:1rem"><h2>Recent platform bookings</h2>
+{% if recent_bookings %}
+<table><tr><th>#</th><th>Item</th><th>Customer</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr>
+{% for b in recent_bookings %}<tr>
+  <td>#{{ b.pk }}</td>
+  <td>{{ b.item.title }}</td>
+  <td>{{ b.customer.display_name }}</td>
+  <td>{{ b.start_date }} to {{ b.end_date }}</td>
+  <td>&#8369;{{ b.total_price|floatformat:2 }}</td>
+  <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+  <td><a class="btn sec sm" href="{% url 'booking_detail' b.pk %}">View</a></td>
+</tr>{% endfor %}</table>
+{% else %}<p class="muted" style="margin:0">No bookings yet.</p>{% endif %}</div>
 {% endblock %}

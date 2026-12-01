@@ -6,10 +6,52 @@
 {% elif user.verification_status == 'rejected' %}<div class="msg danger">Your verification was rejected. Please contact support.</div>
 {% else %}<div class="msg success">Your business is verified.</div>{% endif %}
 <div class="grid">
-  <div class="card tile"><h2>Storefront</h2><p class="muted">Customize your branded store. (Coming soon)</p></div>
-  <div class="card tile"><h2>Listings</h2><p class="muted">Add and manage rental items. (Coming soon)</p></div>
-  <div class="card tile"><h2>Bookings</h2><p class="muted">Manage reservations and availability. (Coming soon)</p></div>
+  <div class="card">
+    <h2>Storefront</h2>
+    <p class="muted">Customize your branded online store.</p>
+    <div class="row" style="gap:.5rem">
+      <a class="btn sm" href="{% url 'storefront_edit' %}">Edit storefront</a>
+      <a class="btn sec sm" href="{% url 'storefront_detail' user.pk %}">View</a>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Listings ({{ count_items }})</h2>
+    <p class="muted">Add and manage rental items.</p>
+    <div class="row" style="gap:.5rem">
+      <a class="btn sm" href="{% url 'my_items' %}">Manage listings</a>
+      {% if user.verification_status == 'approved' %}
+        <a class="btn sec sm" href="{% url 'item_create' %}">+ Add item</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <h2>Bookings ({{ count_pending_bookings }} pending)</h2>
+    <p class="muted">{{ count_confirmed_bookings }} confirmed reservation{{ count_confirmed_bookings|pluralize }}.</p>
+    <a class="btn sm" href="{% url 'owner_bookings' %}">Manage bookings</a>
+  </div>
   <div class="card tile"><h2>Payments</h2><p class="muted">Track rental payments. (Coming soon)</p></div>
   <div class="card"><h2>Profile</h2><p class="muted">Keep your details up to date.</p><a class="btn sec sm" href="{% url 'profile' %}">View profile</a></div>
 </div>
+{% if recent_bookings %}
+<div class="card" style="margin-top:1.25rem">
+  <div class="row" style="justify-content:space-between;margin-bottom:.5rem">
+    <h2 style="margin:0">Recent incoming bookings</h2>
+    <a class="btn sec sm" href="{% url 'owner_bookings' %}">View all</a>
+  </div>
+  <table>
+    <tr><th>#</th><th>Item</th><th>Customer</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr>
+    {% for b in recent_bookings %}
+    <tr>
+      <td>#{{ b.pk }}</td>
+      <td>{{ b.item.title }}</td>
+      <td>{{ b.customer.display_name }}</td>
+      <td>{{ b.start_date }} to {{ b.end_date }}</td>
+      <td>&#8369;{{ b.total_price|floatformat:2 }}</td>
+      <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+      <td><a class="btn sec sm" href="{% url 'booking_detail' b.pk %}">View</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
 {% endblock %}

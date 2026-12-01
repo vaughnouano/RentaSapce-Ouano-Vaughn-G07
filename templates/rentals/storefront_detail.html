@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ storefront.name|default:owner_user.business_name|default:owner_user.display_name }} - RentaSpace{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:1.25rem">
+  {% if storefront and storefront.banner %}
+    <img class="store-banner" src="{{ storefront.banner.url }}" alt="{{ storefront.name }}">
+  {% endif %}
+  <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div>
+      <h1 style="margin-bottom:.25rem">
+        {{ storefront.name|default:owner_user.business_name|default:owner_user.display_name }}
+        {% if owner_user.verification_status == 'approved' %}
+          <span class="badge approved">Verified Business</span>
+        {% endif %}
+      </h1>
+      {% if storefront and storefront.tagline %}
+        <p class="muted" style="margin:.1rem 0 .5rem;font-size:1.05rem">{{ storefront.tagline }}</p>
+      {% endif %}
+      <p class="muted" style="margin:0;font-size:.9rem">
+        Owner: {{ owner_user.display_name }}
+        {% if storefront and storefront.location %} · {{ storefront.location }}{% endif %}
+        {% if storefront and storefront.contact_phone %} · {{ storefront.contact_phone }}{% endif %}
+      </p>
+    </div>
+    {% if user == owner_user %}
+      <a class="btn sec sm" href="{% url 'storefront_edit' %}">Edit storefront</a>
+    {% endif %}
+  </div>
+  {% if storefront and storefront.description %}
+    <p style="margin:1rem 0 0">{{ storefront.description|linebreaksbr }}</p>
+  {% endif %}
+</div>
+
+<h2>Available Rental Items ({{ items.count }})</h2>
+{% if items %}
+<div class="grid items-grid">
+  {% for item in items %}
+  <div class="card item-card">
+    {% if item.photo %}
+      <img class="item-thumb" src="{{ item.photo.url }}" alt="{{ item.title }}">
+    {% else %}
+      <div class="item-thumb placeholder">{{ item.category.name }}</div>
+    {% endif %}
+    <div style="margin-top:.75rem">
+      <span class="badge">{{ item.category.name }}</span>
+      <h2 style="margin:.45rem 0 .25rem"><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></h2>
+      <div class="price-tag">&#8369;{{ item.daily_rate|floatformat:2 }} <span class="muted" style="font-size:.85rem;font-weight:400">/ day</span></div>
+      <p class="muted" style="font-size:.88rem;margin:.35rem 0 .75rem">{{ item.location }} · {{ item.quantity }} unit{{ item.quantity|pluralize }}</p>
+      <a class="btn sm" href="{% url 'item_detail' item.pk %}">View details</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="muted" style="margin:0">No active rental items listed yet.</p></div>
+{% endif %}
+{% endblock %}
