@@ -17,7 +17,9 @@ Cebu Institute of Technology – University · College of Computer Studies
 
 Rental business owners today juggle Google Calendar, Facebook Marketplace and Messenger just to reach customers, and Marketplace keeps asking if their rental item has been "sold." **RentaSpace** replaces that fragmented workflow with one web platform made for renting: branded storefronts, live availability, and secure bookings for local rental businesses and their customers.
 
-> **This repository covers Phase 1:** project setup and the **Account Feature**, the foundation every other module depends on.
+> **This repository covers Phase 1 & Phase 2:**
+> - **Phase 1:** Project setup and the **Account Feature** (registration, login/logout, role-based dashboards, profile, and business owner verification).
+> - **Phase 2 (Core Feature Vertical Slice):** **Rental Listings & Booking System with Live Availability** — branded storefronts, rental item CRUD, keyword/category/location search & browse, date-based reservations, live availability checking, and automated double-booking prevention.
 
 ---
 
@@ -199,7 +201,7 @@ set DJANGO_TEST_SQLITE=1
 python manage.py test
 ```
 
-**9 tests** cover registration, validation, no self-registered admins, owner documents, login/logout, protected pages, role isolation, profile ownership and admin approval.
+**19 tests** cover registration, validation, no self-registered admins, owner documents, login/logout, protected pages, role isolation, profile ownership, admin approval, storefront & rental item CRUD, search/filtering, booking CRUD, date validation, and double-booking prevention.
 
 > `DJANGO_TEST_SQLITE` exists **only** so the test suite can run offline. The running application always uses Supabase PostgreSQL.
 
@@ -217,6 +219,13 @@ python manage.py test
 | `/dashboard/owner/` | Business Owner | Business dashboard |
 | `/dashboard/customer/` | Customer | Customer dashboard |
 | `/profile/` · `/profile/edit/` · `/profile/password/` | Logged in | Own profile only |
+| `/rentals/browse/` | Logged in | Search & filter active rental listings |
+| `/rentals/items/<id>/` | Logged in | Item details, live availability check & booking form |
+| `/rentals/storefront/<owner_id>/` | Logged in | Branded business storefront & listings |
+| `/rentals/storefront/edit/` | Business Owner | Create / update own storefront |
+| `/rentals/my-items/` · `/rentals/items/new/` | Business Owner | Manage own rental items (Create/Read/Update/Delete) |
+| `/rentals/bookings/` · `/rentals/bookings/<id>/` | Customer | Create, view, edit & cancel own reservations |
+| `/rentals/owner/bookings/` | Business Owner | Confirm, complete or reject incoming reservations |
 | `/django-admin/` | Superuser | Django admin site |
 
 ---
@@ -259,7 +268,7 @@ Storefronts → Rental listings → Search by category/location/keyword → Book
 ## Known Limitations (Phase 1)
 
 - Profile photos and verification documents use local disk storage; production should use Supabase Storage.
-- Listings, bookings and payments tiles are placeholders ("Coming soon") pending later phases.
+- Payments, AI rental assistant, and advanced reporting tiles remain placeholders ("Coming soon") pending later phases.
 - Browser only, single language and currency, per the project charter.
 
 ---
