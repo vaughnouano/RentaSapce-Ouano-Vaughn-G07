@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Bookings - RentaSpace{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;margin-bottom:1rem">
+  <div>
+    <h1 style="margin-bottom:.25rem">My Bookings</h1>
+    <p class="muted" style="margin:0">Track and manage your rental reservations.</p>
+  </div>
+  <a class="btn" href="{% url 'browse_items' %}">+ Browse rentals</a>
+</div>
+
+<form method="get" class="row" style="margin-bottom:1rem">
+  <select class="input" name="status" style="max-width:220px">
+    <option value="">All statuses</option>
+    {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn sec sm" type="submit">Filter</button>
+  {% if status_filter %}<a class="btn sec sm" href="{% url 'my_bookings' %}">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+{% if bookings %}
+<table>
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Item</th>
+      <th>Business</th>
+      <th>Dates</th>
+      <th>Qty</th>
+      <th>Total</th>
+      <th>Status</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr>
+      <td>#{{ b.pk }}</td>
+      <td><a href="{% url 'item_detail' b.item.pk %}">{{ b.item.title }}</a></td>
+      <td>{{ b.item.storefront.name|default:b.item.owner.business_name|default:b.item.owner.display_name }}</td>
+      <td>{{ b.start_date }} to {{ b.end_date }} ({{ b.rental_days }}d)</td>
+      <td>{{ b.quantity }}</td>
+      <td>&#8369;{{ b.total_price|floatformat:2 }}</td>
+      <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+      <td>
+        <div class="row" style="gap:.4rem">
+          <a class="btn sec sm" href="{% url 'booking_detail' b.pk %}">View</a>
+          {% if b.status == 'pending' %}
+            <a class="btn sec sm" href="{% url 'booking_edit' b.pk %}">Edit</a>
+            <a class="btn bad sm" href="{% url 'booking_delete' b.pk %}">Cancel</a>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <p class="muted" style="margin:0">You have no bookings yet. <a href="{% url 'browse_items' %}">Browse rentals</a> to reserve an item.</p>
+{% endif %}
+</div>
+{% endblock %}

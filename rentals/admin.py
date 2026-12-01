@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Category, RentalItem, Storefront
+from .models import Booking, Category, RentalItem, Storefront
 
 
 @admin.register(Category)
@@ -20,3 +20,10 @@ class RentalItemAdmin(admin.ModelAdmin):
     list_display = ("title", "owner", "category", "daily_rate", "quantity", "location", "is_active")
     list_filter = ("category", "is_active")
     search_fields = ("title", "location", "owner__username", "owner__business_name")
+
+
+@admin.register(Booking)
+class BookingAdmin(admin.ModelAdmin):
+    list_display = ("id", "item", "customer", "start_date", "end_date", "quantity", "total_price", "status")
+    list_filter = ("status", "start_date")
+    search_fields = ("item__title", "customer__username", "customer__email")

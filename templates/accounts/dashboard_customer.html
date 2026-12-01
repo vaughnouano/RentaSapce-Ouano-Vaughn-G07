@@ -8,8 +8,33 @@
     <p class="muted">Search by category, location or keyword.</p>
     <a class="btn sm" href="{% url 'browse_items' %}">Browse rentals</a>
   </div>
-  <div class="card tile"><h2>My bookings</h2><p class="muted">Track your reservations. (Coming soon)</p></div>
+  <div class="card">
+    <h2>My bookings ({{ count_bookings }})</h2>
+    <p class="muted">{{ count_active_bookings }} active reservation{{ count_active_bookings|pluralize }}.</p>
+    <a class="btn sm" href="{% url 'my_bookings' %}">View my bookings</a>
+  </div>
   <div class="card tile"><h2>Rental assistant</h2><p class="muted">Ask about availability and pricing. (Coming soon)</p></div>
   <div class="card"><h2>Profile</h2><p class="muted">Keep your details up to date.</p><a class="btn sec sm" href="{% url 'profile' %}">View profile</a></div>
 </div>
+{% if recent_bookings %}
+<div class="card" style="margin-top:1.25rem">
+  <div class="row" style="justify-content:space-between;margin-bottom:.5rem">
+    <h2 style="margin:0">Recent reservations</h2>
+    <a class="btn sec sm" href="{% url 'my_bookings' %}">View all</a>
+  </div>
+  <table>
+    <tr><th>#</th><th>Item</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr>
+    {% for b in recent_bookings %}
+    <tr>
+      <td>#{{ b.pk }}</td>
+      <td>{{ b.item.title }}</td>
+      <td>{{ b.start_date }} to {{ b.end_date }}</td>
+      <td>&#8369;{{ b.total_price|floatformat:2 }}</td>
+      <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+      <td><a class="btn sec sm" href="{% url 'booking_detail' b.pk %}">View</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
 {% endblock %}

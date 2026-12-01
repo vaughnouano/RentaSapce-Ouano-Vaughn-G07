@@ -8,7 +8,9 @@
     {% if user.is_admin_role %}<a class="link" href="{% url 'dashboard_admin' %}">Admin Dashboard</a>
     {% elif user.is_owner %}<a class="link" href="{% url 'dashboard_owner' %}">My Business</a>
     <a class="link" href="{% url 'my_items' %}">My Listings</a>
-    {% else %}<a class="link" href="{% url 'dashboard_customer' %}">My Rentals</a>{% endif %}
+    <a class="link" href="{% url 'owner_bookings' %}">Bookings</a>
+    {% else %}<a class="link" href="{% url 'dashboard_customer' %}">My Rentals</a>
+    <a class="link" href="{% url 'my_bookings' %}">My Bookings</a>{% endif %}
     <a class="link" href="{% url 'browse_items' %}">Browse</a>
     <a class="link" href="{% url 'profile' %}">Profile</a>
     <span class="spacer"></span>

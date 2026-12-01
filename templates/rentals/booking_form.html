@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit Reservation #{{ booking.pk }} - RentaSpace{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Edit Reservation #{{ booking.pk }}</h1>
+  <p class="muted">Item: <strong>{{ booking.item.title }}</strong> (&#8369;{{ booking.item.daily_rate|floatformat:2 }} / day)</p>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      {% for e in form.non_field_errors %}
+        <div class="msg danger">{{ e }}</div>
+      {% endfor %}
+    {% endif %}
+    {% for field in form %}
+    <div class="field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+      {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div class="row">
+      <button class="btn" type="submit">Save changes</button>
+      <a class="btn sec" href="{% url 'booking_detail' booking.pk %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

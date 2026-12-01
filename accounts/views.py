@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from .decorators import role_required
 from .forms import LoginForm, ProfileForm, RegistrationForm
 from .models import User
+from rentals.models import Booking, RentalItem
 
 ROLE_DASHBOARD = {
     User.Role.ADMIN: "dashboard_admin",
@@ -78,19 +79,37 @@ def dashboard_admin(request):
         "count_owners": owners.count(),
         "count_customers": User.objects.filter(role=User.Role.CUSTOMER).count(),
         "count_pending": owners.filter(verification_status=User.Verification.PENDING).count(),
+        "count_items": RentalItem.objects.filter(is_active=True).count(),
+        "count_bookings": Booking.objects.count(),
         "recent_users": User.objects.exclude(role=User.Role.ADMIN).order_by("-date_joined")[:10],
+        "recent_bookings": Booking.objects.select_related("item", "customer", "item__owner")[:10],
     }
     return render(request, "accounts/dashboard_admin.html", ctx)
 
 
 @role_required(User.Role.OWNER)
 def dashboard_owner(request):
-    return render(request, "accounts/dashboard_owner.html")
+    my_bookings_qs = Booking.objects.filter(item__owner=request.user)
+    ctx = {
+        "count_items": request.user.rental_items.count(),
+        "count_pending_bookings": my_bookings_qs.filter(status=Booking.Status.PENDING).count(),
+        "count_confirmed_bookings": my_bookings_qs.filter(status=Booking.Status.CONFIRMED).count(),
+        "recent_bookings": my_bookings_qs.select_related("item", "customer")[:5],
+    }
+    return render(request, "accounts/dashboard_owner.html", ctx)
 
 
 @role_required(User.Role.CUSTOMER)
 def dashboard_customer(request):
-    return render(request, "accounts/dashboard_customer.html")
+    my_bookings_qs = request.user.bookings.select_related("item", "item__owner")
+    ctx = {
+        "count_bookings": my_bookings_qs.count(),
+        "count_active_bookings": my_bookings_qs.filter(
+            status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED]
+        ).count(),
+        "recent_bookings": my_bookings_qs[:5],
+    }
+    return render(request, "accounts/dashboard_customer.html", ctx)
 
 
 @role_required(User.Role.ADMIN)
