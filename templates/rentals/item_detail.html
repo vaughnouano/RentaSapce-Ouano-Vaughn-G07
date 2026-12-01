@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} - RentaSpace{% endblock %}
+{% block content %}
+<p style="margin-bottom:.75rem"><a href="{% url 'browse_items' %}">&larr; Back to Browse Rentals</a></p>
+
+<div class="detail-layout">
+  <div class="card">
+    {% if item.photo %}
+      <img class="item-hero" src="{{ item.photo.url }}" alt="{{ item.title }}">
+    {% else %}
+      <div class="item-hero placeholder">{{ item.category.name }}</div>
+    {% endif %}
+    <div class="row" style="margin-top:1rem;justify-content:space-between">
+      <span class="badge">{{ item.category.name }}</span>
+      {% if not item.is_active %}<span class="badge rejected">Inactive</span>{% endif %}
+    </div>
+    <h1 style="margin:.5rem 0 .25rem">{{ item.title }}</h1>
+    <div class="price-tag" style="font-size:1.4rem;margin-bottom:.75rem">
+      &#8369;{{ item.daily_rate|floatformat:2 }} <span class="muted" style="font-size:.9rem;font-weight:400">/ day</span>
+    </div>
+    <p>{{ item.description|linebreaksbr }}</p>
+
+    <dl style="margin-top:1rem">
+      <dt>Location</dt><dd>{{ item.location }}</dd>
+      <dt>Total units</dt><dd>{{ item.quantity }} unit{{ item.quantity|pluralize }}</dd>
+      <dt>Business</dt>
+      <dd>
+        <a href="{% url 'storefront_detail' item.owner.pk %}">
+          {{ item.storefront.name|default:item.owner.business_name|default:item.owner.display_name }}
+        </a>
+        {% if item.owner.verification_status == 'approved' %}
+          <span class="badge approved">Verified Business</span>
+        {% endif %}
+      </dd>
+    </dl>
+
+    {% if item.rental_terms %}
+    <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <h2>Rental Terms &amp; Handover</h2>
+      <p class="muted" style="margin:0">{{ item.rental_terms|linebreaksbr }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card">
+      {% if user == item.owner %}
+        <h2>Manage Listing</h2>
+        <p class="muted">You own this rental item.</p>
+        <div class="row">
+          <a class="btn" href="{% url 'item_edit' item.pk %}">Edit listing</a>
+          <a class="btn bad" href="{% url 'item_delete' item.pk %}">Delete</a>
+        </div>
+      {% else %}
+        <h2>Reserve This Item</h2>
+        <p class="muted">Select your rental dates on the next step to check live availability and book.</p>
+        <a class="btn" href="{% url 'browse_items' %}">Browse more items</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

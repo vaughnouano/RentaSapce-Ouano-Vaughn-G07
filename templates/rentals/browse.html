@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Browse Rentals - RentaSpace{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between;margin-bottom:1rem">
+  <div>
+    <h1 style="margin-bottom:.25rem">Browse Rentals</h1>
+    <p class="muted" style="margin:0">Discover verified local rental items and storefronts.</p>
+  </div>
+</div>
+
+<form method="get" class="card" style="margin-bottom:1.25rem">
+  <div class="filter-bar">
+    <div class="field" style="margin:0;flex:2">
+      <label for="id_q">Keyword</label>
+      <input id="id_q" class="input" type="text" name="q" value="{{ q }}" placeholder="Search items, businesses, or descriptions...">
+    </div>
+    <div class="field" style="margin:0;flex:1">
+      <label for="id_cat">Category</label>
+      <select id="id_cat" class="input" name="category">
+        <option value="">All categories</option>
+        {% for c in categories %}
+          <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="margin:0;flex:1">
+      <label for="id_loc">Location</label>
+      <input id="id_loc" class="input" type="text" name="location" value="{{ location }}" placeholder="e.g. Cebu City">
+    </div>
+    <div style="display:flex;gap:.5rem;align-items:flex-end">
+      <button class="btn" type="submit">Search</button>
+      {% if q or selected_category or location %}
+        <a class="btn sec" href="{% url 'browse_items' %}">Clear</a>
+      {% endif %}
+    </div>
+  </div>
+</form>
+
+{% if items %}
+<div class="grid items-grid">
+  {% for item in items %}
+  <div class="card item-card">
+    {% if item.photo %}
+      <img class="item-thumb" src="{{ item.photo.url }}" alt="{{ item.title }}">
+    {% else %}
+      <div class="item-thumb placeholder">{{ item.category.name }}</div>
+    {% endif %}
+    <div style="margin-top:.75rem">
+      <div class="row" style="justify-content:space-between;gap:.5rem">
+        <span class="badge">{{ item.category.name }}</span>
+        <span class="muted" style="font-size:.82rem">{{ item.location }}</span>
+      </div>
+      <h2 style="margin:.45rem 0 .25rem"><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></h2>
+      <div class="price-tag">&#8369;{{ item.daily_rate|floatformat:2 }} <span class="muted" style="font-size:.85rem;font-weight:400">/ day</span></div>
+      <p class="muted" style="font-size:.88rem;margin:.4rem 0 .75rem">
+        By <a href="{% url 'storefront_detail' item.owner.pk %}">{{ item.storefront.name|default:item.owner.business_name|default:item.owner.display_name }}</a>
+        · {{ item.quantity }} unit{{ item.quantity|pluralize }}
+      </p>
+      <a class="btn sm" href="{% url 'item_detail' item.pk %}">View &amp; Book</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <p class="muted" style="margin:0">No rental items matched your search. Try clearing filters or checking back later.</p>
+</div>
+{% endif %}
+{% endblock %}
