@@ -47,7 +47,7 @@
   <div class="ui-card ui-card-padded ui-card-interactive" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem">
     <div>
       <div class="ui-stat-label"><span>Listings</span></div>
-      <div class="ui-stat-value" style="margin:0.2rem 0">{{ count_items }}</div>
+      <div class="ui-stat-value" data-count-to="{{ count_items }}" style="margin:0.2rem 0">{{ count_items }}</div>
       <div class="ui-stat-sub">Rental item{{ count_items|pluralize }} in catalog</div>
     </div>
     <div class="ui-row">
@@ -61,7 +61,7 @@
   <div class="ui-card ui-card-padded ui-card-interactive" style="display:flex;flex-direction:column;justify-content:space-between;gap:1rem">
     <div>
       <div class="ui-stat-label"><span>Pending Bookings</span></div>
-      <div class="ui-stat-value" style="margin:0.2rem 0">{{ count_pending_bookings }}</div>
+      <div class="ui-stat-value" data-count-to="{{ count_pending_bookings }}" style="margin:0.2rem 0">{{ count_pending_bookings }}</div>
       <div class="ui-stat-sub">{{ count_confirmed_bookings }} confirmed reservation{{ count_confirmed_bookings|pluralize }}</div>
     </div>
     <div><a class="ui-btn ui-btn-brand ui-btn-sm ui-btn-pill" href="{% url 'owner_bookings' %}">Manage bookings</a></div>

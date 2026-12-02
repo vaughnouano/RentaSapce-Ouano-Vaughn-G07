@@ -1,8 +1,13 @@
-/* RentaSpace UI Interactions — shadcn/ui Dialog, Alerts, Mobile Sheet & Live Price Estimator */
+/* RentaSpace UI Interactions
+   shadcn/ui AlertDialog, Apple Spring Micro-Interactions, Hero Parallax,
+   Card Spotlight & Tilt, Scroll Reveal, Animated KPIs, and Live Price Estimator */
 (function () {
   "use strict";
 
-  // 1. Subtle navbar elevation on scroll
+  var prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1. Navbar frosted vibrancy elevation on scroll
   var nav = document.querySelector(".ui-nav");
   if (nav) {
     var onScroll = function () {
@@ -12,7 +17,7 @@
     onScroll();
   }
 
-  // 2. Mobile navigation drawer toggle
+  // 2. Mobile navigation drawer
   var menuBtn = document.getElementById("ui-menu-toggle");
   var mobileDrawer = document.getElementById("ui-mobile-drawer");
   if (menuBtn && mobileDrawer) {
@@ -22,17 +27,17 @@
     });
   }
 
-  // 3. Dismissible Alert messages
+  // 3. Dismissible Alert banners
   document.querySelectorAll("[data-dismiss-alert]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var alertEl = btn.closest(".ui-alert");
       if (!alertEl) return;
-      alertEl.style.transition = "opacity 180ms ease, transform 180ms ease";
+      alertEl.style.transition = "opacity 200ms ease, transform 200ms ease";
       alertEl.style.opacity = "0";
-      alertEl.style.transform = "translateY(-4px)";
+      alertEl.style.transform = "translateY(-6px)";
       setTimeout(function () {
         alertEl.remove();
-      }, 190);
+      }, 210);
     });
   });
 
@@ -73,7 +78,7 @@
         titleEl.textContent = form.dataset.confirmTitle || "Confirm action";
         descEl.textContent = form.dataset.confirmBody || "Are you sure you want to continue?";
         okBtn.textContent = form.dataset.confirmLabel || "Confirm";
-        okBtn.className = "ui-btn " + (form.dataset.confirmVariant || "ui-btn-destructive");
+        okBtn.className = "ui-btn ui-btn-pill " + (form.dataset.confirmVariant || "ui-btn-destructive");
         backdrop.classList.add("is-open");
         backdrop.setAttribute("aria-hidden", "false");
         cancelBtn.focus();
@@ -99,7 +104,7 @@
     });
   }
 
-  // 6. Live client-side reservation price estimator (UX preview only; server computes authoritative total)
+  // 6. Live client-side reservation price estimator
   var estimateBox = document.querySelector("[data-price-estimator]");
   if (estimateBox) {
     var rate = parseFloat(estimateBox.dataset.dailyRate || "0");
@@ -137,5 +142,87 @@
       }
     });
     recalc();
+  }
+
+  if (prefersReduced) return;
+
+  // 7. Interactive Spotlight Sheen & Subtle Apple-Card 3D Micro-Tilt on Interactive Cards
+  document.querySelectorAll(".ui-card-interactive").forEach(function (card) {
+    card.addEventListener("mousemove", function (e) {
+      var rect = card.getBoundingClientRect();
+      var x = e.clientX - rect.left;
+      var y = e.clientY - rect.top;
+      card.style.setProperty("--mx", x + "px");
+      card.style.setProperty("--my", y + "px");
+      var rx = ((y / rect.height) - 0.5) * -3.5;
+      var ry = ((x / rect.width) - 0.5) * 3.5;
+      card.style.transform = "perspective(900px) translateY(-4px) rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg)";
+    });
+    card.addEventListener("mouseleave", function () {
+      card.style.transform = "";
+    });
+  });
+
+  // 8. Gentle Cursor Parallax on Hero Mascot Floating Props
+  var hero = document.querySelector(".rs-hero");
+  if (hero) {
+    var layers = hero.querySelectorAll("[data-parallax]");
+    if (layers.length) {
+      hero.addEventListener("mousemove", function (e) {
+        var rect = hero.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width - 0.5;
+        var ny = (e.clientY - rect.top) / rect.height - 0.5;
+        layers.forEach(function (el) {
+          var depth = parseFloat(el.dataset.parallax || "8");
+          el.style.transform = "translate(" + (nx * depth).toFixed(1) + "px, " + (ny * depth).toFixed(1) + "px)";
+        });
+      });
+      hero.addEventListener("mouseleave", function () {
+        layers.forEach(function (el) {
+          el.style.transform = "";
+        });
+      });
+    }
+  }
+
+  // 9. Smooth Spring Count-Up for Dashboard KPI Numbers
+  document.querySelectorAll(".ui-stat-value[data-count-to]").forEach(function (el) {
+    var target = parseInt(el.dataset.countTo, 10);
+    if (isNaN(target) || target <= 0) return;
+    var duration = 680;
+    var startTime = null;
+    var step = function (ts) {
+      if (!startTime) startTime = ts;
+      var progress = Math.min((ts - startTime) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) requestAnimationFrame(step);
+      else el.textContent = String(target);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // 10. Progressive Scroll-Reveal for Below-the-Fold Sections
+  if ("IntersectionObserver" in window) {
+    var revealEls = document.querySelectorAll("[data-reveal]");
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove("js-reveal-pending");
+            entry.target.classList.add("js-reveal-visible");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    );
+    revealEls.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.96) {
+        el.classList.add("js-reveal-pending");
+        io.observe(el);
+      }
+    });
   }
 })();
