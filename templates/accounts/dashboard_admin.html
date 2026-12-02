@@ -11,23 +11,23 @@
 <section class="ui-grid ui-stagger" style="margin-bottom:1.5rem">
   <div class="ui-card ui-stat-card">
     <div class="ui-stat-label">Business owners</div>
-    <div class="ui-stat-value">{{ count_owners }}</div>
+    <div class="ui-stat-value" data-count-to="{{ count_owners }}">{{ count_owners }}</div>
   </div>
   <div class="ui-card ui-stat-card">
     <div class="ui-stat-label">Customers</div>
-    <div class="ui-stat-value">{{ count_customers }}</div>
+    <div class="ui-stat-value" data-count-to="{{ count_customers }}">{{ count_customers }}</div>
   </div>
   <div class="ui-card ui-stat-card">
     <div class="ui-stat-label">Pending verification</div>
-    <div class="ui-stat-value" style="color:{% if count_pending %}var(--warning){% else %}var(--foreground){% endif %}">{{ count_pending }}</div>
+    <div class="ui-stat-value" data-count-to="{{ count_pending }}" style="color:{% if count_pending %}var(--warning){% else %}var(--foreground){% endif %}">{{ count_pending }}</div>
   </div>
   <div class="ui-card ui-stat-card">
     <div class="ui-stat-label">Active listings</div>
-    <div class="ui-stat-value">{{ count_items }}</div>
+    <div class="ui-stat-value" data-count-to="{{ count_items }}">{{ count_items }}</div>
   </div>
   <div class="ui-card ui-stat-card">
     <div class="ui-stat-label">Total bookings</div>
-    <div class="ui-stat-value">{{ count_bookings }}</div>
+    <div class="ui-stat-value" data-count-to="{{ count_bookings }}">{{ count_bookings }}</div>
   </div>
 </section>
 

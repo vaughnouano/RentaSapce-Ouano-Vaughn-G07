@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ storefront.name|default:owner_user.business_name|default:owner_user.display_name }} - RentaSpace{% endblock %}
 {% block content %}
-<section class="ui-card ui-card-padded ui-animate-in" style="margin-bottom:1.5rem">
+<section class="ui-card ui-card-rainbow ui-card-padded ui-animate-in" style="margin-bottom:1.5rem">
   {% if storefront and storefront.banner %}
     <img class="ui-store-banner" src="{{ storefront.banner.url }}" alt="{{ storefront.name }}">
   {% endif %}
@@ -44,10 +44,7 @@
       {% if item.photo %}
         <img src="{{ item.photo.url }}" alt="{{ item.title }}">
       {% else %}
-        <div class="ui-item-placeholder">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-          <span>{{ item.category.name }}</span>
-        </div>
+        {% include "components/vectors/category_art.html" with category_name=item.category.name %}
       {% endif %}
     </a>
     <div class="ui-item-body">

@@ -6,36 +6,43 @@
   <title>Server error - RentaSpace</title>
   <style>
     *,*::before,*::after{box-sizing:border-box}
-    body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:#f5f5f7;color:#1d1d1f;line-height:1.5;-webkit-font-smoothing:antialiased}
-    .nav{background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08);padding:0 1.25rem}
-    .nav-in{max-width:1140px;height:58px;margin:auto;display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.05rem;letter-spacing:-.025em;color:#1d1d1f}
-    .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#1d1d1f,#3a3a40);color:#fff;display:inline-flex;align-items:center;justify-content:center}
-    .container{max-width:480px;margin:4rem auto;padding:0 1.25rem;width:100%}
-    .card{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:18px;padding:2.5rem 2rem;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.03),0 8px 24px rgba(0,0,0,.04)}
-    .icon{width:56px;height:56px;border-radius:50%;margin:0 auto 1.15rem;background:#fff2f2;color:#d70015;display:flex;align-items:center;justify-content:center}
-    h1{margin:0 0 .5rem;font-size:1.65rem;font-weight:650;letter-spacing:-.025em}
-    .muted{color:#6e6e73;margin:0 0 1.5rem;font-size:.95rem}
-    .btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 1.25rem;background:#0071e3;color:#fff;border-radius:9999px;font-weight:550;font-size:.92rem;text-decoration:none}
+    body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:#f6f2ea;color:#1d1d1f;line-height:1.5;-webkit-font-smoothing:antialiased}
+    .rainbow{height:3.5px;background:linear-gradient(90deg,#61bb46 0 16.66%,#fdb827 16.66% 33.33%,#f5821f 33.33% 50%,#e03a3e 50% 66.66%,#963d97 66.66% 83.33%,#009ddc 83.33% 100%)}
+    .nav{background:rgba(255,253,250,.86);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(29,29,31,.09)}
+    .nav-in{max-width:1140px;height:58px;margin:auto;padding:0 1.25rem;display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:1.08rem;letter-spacing:-.025em;color:#1d1d1f}
+    .container{max-width:500px;margin:3.5rem auto;padding:0 1.25rem;width:100%}
+    .card{background:#fffdfa;border:1px solid rgba(29,29,31,.09);border-radius:20px;overflow:hidden;text-align:center;box-shadow:0 1px 2px rgba(29,29,31,.04),0 10px 28px rgba(64,52,34,.05)}
+    .card-in{padding:2.5rem 2rem}
+    .icon{width:56px;height:56px;border-radius:50%;margin:0 auto 1.15rem;background:#fff1f1;color:#cc292d;display:flex;align-items:center;justify-content:center}
+    h1{margin:0 0 .5rem;font-size:1.65rem;font-weight:680;letter-spacing:-.025em}
+    .muted{color:#5e5b55;margin:0 0 1.5rem;font-size:.95rem}
+    .btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 1.35rem;background:#0071e3;color:#fff;border-radius:9999px;font-weight:560;font-size:.92rem;text-decoration:none}
     .btn:hover{background:#0077ed}
   </style>
 </head>
 <body>
   <header class="nav">
+    <div class="rainbow"></div>
     <div class="nav-in">
-      <span class="mark" aria-hidden="true">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5Z"/></svg>
-      </span>
+      <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="37" height="37" rx="10" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.2"/>
+        <path d="M20 7.5 32 17v14.5a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V17L20 7.5Z" fill="#009DDC" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="20" cy="22" r="3" fill="#FFFDFA"/>
+      </svg>
       <span>RentaSpace</span>
     </div>
   </header>
   <main class="container">
     <div class="card">
-      <div class="icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div class="rainbow"></div>
+      <div class="card-in">
+        <div class="icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h1>500 - Something went wrong</h1>
+        <p class="muted">We hit an unexpected server error while processing your request. Please try again in a moment.</p>
+        <a class="btn" href="/">Back to RentaSpace</a>
       </div>
-      <h1>500 - Something went wrong</h1>
-      <p class="muted">We hit an unexpected server error while processing your request. Please try again in a moment.</p>
-      <a class="btn" href="/">Back to RentaSpace</a>
     </div>
   </main>
 </body>
