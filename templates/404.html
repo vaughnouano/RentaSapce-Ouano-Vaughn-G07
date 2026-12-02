@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page not found - RentaSpace{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>404 - Page not found</h1>
+  <p class="muted">The page or record you requested could not be found. It may have been moved, deleted, or the URL may be incorrect.</p>
+  <div class="row" style="margin-top:1rem">
+    {% if user.is_authenticated %}
+      <a class="btn" href="{% url 'browse_items' %}">Browse rentals</a>
+      <a class="btn sec" href="{% url 'dashboard' %}">Go to my dashboard</a>
+    {% else %}
+      <a class="btn" href="{% url 'home' %}">Back to home</a>
+      <a class="btn sec" href="{% url 'login' %}">Log in</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

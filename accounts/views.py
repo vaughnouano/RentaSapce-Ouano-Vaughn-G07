@@ -3,6 +3,7 @@ from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
+from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -23,6 +24,14 @@ def forbidden(request, exception=None):
     return render(request, "403.html", status=403)
 
 
+def not_found(request, exception=None):
+    return render(request, "404.html", status=404)
+
+
+def server_error(request):
+    return render(request, "500.html", status=500)
+
+
 def home(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
@@ -35,7 +44,8 @@ def register(request):
     form = RegistrationForm(request.POST or None, request.FILES or None)
     if request.method == "POST":
         if form.is_valid():
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
             if user.is_owner:
                 messages.success(request, "Account created! Your business documents are pending admin review. You can log in now.")
             else:
@@ -68,7 +78,7 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-    return redirect(ROLE_DASHBOARD[request.user.role])
+    return redirect(ROLE_DASHBOARD.get(request.user.role, "profile"))
 
 
 @role_required(User.Role.ADMIN)
@@ -115,16 +125,17 @@ def dashboard_customer(request):
 @role_required(User.Role.ADMIN)
 @require_POST
 def verify_owner(request, pk, action):
-    owner = get_object_or_404(User, pk=pk, role=User.Role.OWNER)
-    if action == "approve":
-        owner.verification_status = User.Verification.APPROVED
-        messages.success(request, f"{owner.business_name or owner.username} approved.")
-    elif action == "reject":
-        owner.verification_status = User.Verification.REJECTED
-        messages.success(request, f"{owner.business_name or owner.username} rejected.")
-    else:
+    if action not in {"approve", "reject"}:
         raise Http404
-    owner.save(update_fields=["verification_status"])
+    with transaction.atomic():
+        owner = get_object_or_404(User.objects.select_for_update(), pk=pk, role=User.Role.OWNER)
+        if action == "approve":
+            owner.verification_status = User.Verification.APPROVED
+            messages.success(request, f"{owner.business_name or owner.username} approved.")
+        else:
+            owner.verification_status = User.Verification.REJECTED
+            messages.success(request, f"{owner.business_name or owner.username} rejected.")
+        owner.save(update_fields=["verification_status"])
     return redirect("dashboard_admin")
 
 
@@ -134,7 +145,11 @@ def verification_document(request, pk, kind):
     f = {"id": owner.valid_id, "proof": owner.proof_of_ownership}.get(kind)
     if not f:
         raise Http404
-    return FileResponse(f.open("rb"), filename=f.name.rsplit("/", 1)[-1])
+    try:
+        handle = f.open("rb")
+    except (FileNotFoundError, OSError) as exc:
+        raise Http404("Verification document not found.") from exc
+    return FileResponse(handle, filename=f.name.rsplit("/", 1)[-1])
 
 
 @login_required
