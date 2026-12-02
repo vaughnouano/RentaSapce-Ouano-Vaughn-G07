@@ -17,9 +17,10 @@ Cebu Institute of Technology – University · College of Computer Studies
 
 Rental business owners today juggle Google Calendar, Facebook Marketplace and Messenger just to reach customers, and Marketplace keeps asking if their rental item has been "sold." **RentaSpace** replaces that fragmented workflow with one web platform made for renting: branded storefronts, live availability, and secure bookings for local rental businesses and their customers.
 
-> **This repository covers Phase 1 & Phase 2:**
+> **This repository covers Phase 1, Phase 2 & Phase 3:**
 > - **Phase 1:** Project setup and the **Account Feature** (registration, login/logout, role-based dashboards, profile, and business owner verification).
 > - **Phase 2 (Core Feature Vertical Slice):** **Rental Listings & Booking System with Live Availability** — branded storefronts, rental item CRUD, keyword/category/location search & browse, date-based reservations, live availability checking, and automated double-booking prevention.
+> - **Phase 3 (Hardening):** Server-side form & image byte validation, atomic row-locked booking transactions, `ProtectedError` delete guards, custom 403/404/500 error pages, strict `.env` secret & debug controls, database `CheckConstraint`s, and automated hardening tests.
 
 ---
 
@@ -192,18 +193,21 @@ The connection string is given to the instructor **privately** (it is never comm
 
 ### Automated tests
 
-```bash
-# macOS / Linux
-DJANGO_TEST_SQLITE=1 python manage.py test
+Run the full automated test suite from the project root with your virtual environment activated:
 
-# Windows (CMD)
-set DJANGO_TEST_SQLITE=1
+```bash
 python manage.py test
 ```
 
-**19 tests** cover registration, validation, no self-registered admins, owner documents, login/logout, protected pages, role isolation, profile ownership, admin approval, storefront & rental item CRUD, search/filtering, booking CRUD, date validation, and double-booking prevention.
+For verbose output showing every test case:
 
-> `DJANGO_TEST_SQLITE` exists **only** so the test suite can run offline. The running application always uses Supabase PostgreSQL.
+```bash
+python manage.py test -v 2
+```
+
+**38 tests** (13 in `accounts/tests.py` and 25 in `rentals/tests.py`) verify registration, validation, image/PDF file inspection, role isolation, cross-user record protection, double-booking prevention, atomic/status guards, `ProtectedError` handling, CSRF/POST-only mutations, and custom 404/500 error pages.
+
+> During `manage.py test`, `settings.py` automatically uses an isolated in-memory SQLite test database (because Supabase Session Pooler does not permit `CREATE DATABASE`). The running web application always uses Supabase PostgreSQL.
 
 ---
 
@@ -238,15 +242,17 @@ rentaspace/
 ├── requirements.txt
 ├── .env.example               # copy to .env (never commit .env)
 ├── rentaspace/                # settings, root URLs, WSGI
-├── accounts/                  #  Account feature app
+├── accounts/                  # Account feature app
 │   ├── models.py              #   custom User: role, phone, photo, verification
-│   ├── forms.py               #   registration / login / profile forms
-│   ├── views.py               #   auth, dashboards, profile, verification
-│   ├── decorators.py          #   @role_required
-│   ├── backends.py            #   login with username or email
+│   ├── forms.py · validators.py
+│   ├── views.py · decorators.py · backends.py
 │   ├── admin.py · tests.py
 │   └── management/commands/seed_demo.py
-├── templates/                 # base, home, 403, login, register, dashboards, profile
+├── rentals/                   # Core rental listings, storefronts & booking app
+│   ├── models.py · forms.py · views.py · urls.py
+│   └── admin.py · tests.py · migrations/
+├── docs/                      # PD2 & PD3 reports
+├── templates/                 # base, home, 403, 404, 500, accounts/, rentals/
 └── static/css/style.css
 ```
 
@@ -265,11 +271,11 @@ rentaspace/
 
 Storefronts → Rental listings → Search by category/location/keyword → Booking with live availability → Payments → AI rental assistant → Reporting dashboard.
 
-## Known Limitations (Phase 1)
+## Known Limitations (Phase 3)
 
-- Profile photos and verification documents use local disk storage; production should use Supabase Storage.
-- Payments, AI rental assistant, and advanced reporting tiles remain placeholders ("Coming soon") pending later phases.
-- Browser only, single language and currency, per the project charter.
+- Profile photos, listing photos, storefront banners, and verification documents use local disk storage (`MEDIA_ROOT` / `PRIVATE_MEDIA_ROOT`); production deployment will integrate Supabase Storage.
+- Payments, AI rental assistant, and advanced reporting tiles remain placeholders ("Coming soon") pending Phase 4.
+- Browser only, single language and currency (`PHP`), per the project charter.
 
 ---
 

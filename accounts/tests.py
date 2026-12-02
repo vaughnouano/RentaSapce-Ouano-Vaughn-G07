@@ -1,10 +1,19 @@
+from io import BytesIO
+
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from .models import User
 
 PW = "Str0ng-Pass-123"
+
+
+def _make_png(name="avatar.png"):
+    buf = BytesIO()
+    Image.new("RGB", (10, 10), color=(79, 70, 229)).save(buf, format="PNG")
+    return SimpleUploadedFile(name, buf.getvalue(), content_type="image/png")
 
 
 def mk(username, role, **kw):
@@ -87,3 +96,55 @@ class AccountTests(TestCase):
         self.client.force_login(mk("ad", "admin"))
         self.client.post(reverse("verify_owner", args=[o.pk, "approve"]))
         o.refresh_from_db(); self.assertEqual(o.verification_status, "approved")
+
+    def test_profile_photo_rejects_spoofed_image_and_accepts_png(self):
+        u = mk("picuser", "customer")
+        self.client.force_login(u)
+        bad_img = SimpleUploadedFile("fake.jpg", b"not-an-image", content_type="image/jpeg")
+        r = self.client.post(
+            reverse("profile_edit"),
+            {"first_name": "Pic", "last_name": "User", "email": "picuser@x.test", "profile_photo": bad_img},
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Upload a valid image")
+
+        r = self.client.post(
+            reverse("profile_edit"),
+            {"first_name": "Pic", "last_name": "User", "email": "picuser@x.test", "profile_photo": _make_png()},
+        )
+        self.assertRedirects(r, reverse("profile"))
+        u.refresh_from_db()
+        self.assertTrue(bool(u.profile_photo))
+        u.profile_photo.delete(save=False)
+
+    def test_owner_registration_rejects_spoofed_pdf(self):
+        bad_pdf = SimpleUploadedFile("id.pdf", b"NOT_A_PDF", content_type="application/pdf")
+        good_pdf = SimpleUploadedFile("proof.pdf", b"%PDF-1.4 ok", content_type="application/pdf")
+        r = self.client.post(
+            reverse("register"),
+            self.reg_data(role="owner", business_name="Biz", valid_id=bad_pdf, proof_of_ownership=good_pdf),
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "valid PDF")
+        self.assertFalse(User.objects.filter(username="newbie").exists())
+
+    def test_missing_verification_document_returns_404(self):
+        o = mk("o_missing", "owner", verification_status="pending", business_name="Biz", valid_id="verification/ids/gone.pdf")
+        self.client.force_login(mk("ad2", "admin"))
+        r = self.client.get(reverse("verification_document", args=[o.pk, "id"]))
+        self.assertEqual(r.status_code, 404)
+
+    @override_settings(DEBUG=False)
+    def test_custom_404_and_500_pages_render_without_debug_info(self):
+        r404 = self.client.get("/does-not-exist-xyz/")
+        self.assertEqual(r404.status_code, 404)
+        self.assertContains(r404, "404 - Page not found", status_code=404)
+        self.assertNotContains(r404, "Traceback", status_code=404)
+
+        from django.test import RequestFactory
+        from accounts.views import server_error
+
+        req = RequestFactory().get("/")
+        r500 = server_error(req)
+        self.assertEqual(r500.status_code, 500)
+        self.assertIn(b"500 - Something went wrong", r500.content)
