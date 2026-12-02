@@ -1,11 +1,14 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import Sum
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.text import slugify
+
+from accounts.models import phone_validator
 
 
 class Category(models.Model):
@@ -36,7 +39,7 @@ class Storefront(models.Model):
     tagline = models.CharField(max_length=180, blank=True)
     description = models.TextField(blank=True)
     location = models.CharField(max_length=120, help_text="City or area (e.g., Cebu City, Mandaue City)")
-    contact_phone = models.CharField(max_length=20, blank=True)
+    contact_phone = models.CharField(max_length=20, blank=True, validators=[phone_validator])
     banner = models.ImageField(upload_to="storefronts/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -72,12 +75,12 @@ class RentalItem(models.Model):
         "daily rate (PHP)",
         max_digits=10,
         decimal_places=2,
-        validators=[MinValueValidator(Decimal("1.00"))],
+        validators=[MinValueValidator(Decimal("1.00")), MaxValueValidator(Decimal("999999.99"))],
     )
     quantity = models.PositiveIntegerField(
         "available units",
         default=1,
-        validators=[MinValueValidator(1)],
+        validators=[MinValueValidator(1), MaxValueValidator(10000)],
     )
     location = models.CharField(max_length=120)
     rental_terms = models.TextField(
@@ -91,12 +94,44 @@ class RentalItem(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(daily_rate__gte=Decimal("1.00")),
+                name="rentalitem_daily_rate_gte_1",
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name="rentalitem_quantity_gte_1",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.title} (₱{self.daily_rate}/day)"
 
+    @staticmethod
+    def _peak_concurrent_units(qs, range_start=None, range_end=None):
+        """Return peak concurrent booked units across bookings in qs (clamped to optional range)."""
+        overlaps = list(qs.values_list("start_date", "end_date", "quantity"))
+        if not overlaps:
+            return 0
+        events = []
+        for b_start, b_end, qty in overlaps:
+            eff_start = max(b_start, range_start) if range_start else b_start
+            eff_end = min(b_end, range_end) if range_end else b_end
+            if eff_start <= eff_end:
+                events.append((eff_start, 1, qty))
+                events.append((eff_end + timedelta(days=1), -1, qty))
+        events.sort(key=lambda ev: (ev[0], ev[1]))
+        current = 0
+        peak = 0
+        for _, sign, qty in events:
+            current += sign * qty
+            if current > peak:
+                peak = current
+        return peak
+
     def booked_quantity_for_range(self, start_date, end_date, exclude_booking_pk=None):
-        """Return total units already reserved (pending or confirmed) overlapping [start_date, end_date]."""
+        """Return peak concurrent units already reserved (pending or confirmed) within [start_date, end_date]."""
         qs = self.bookings.filter(
             status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED],
             start_date__lte=end_date,
@@ -104,12 +139,20 @@ class RentalItem(models.Model):
         )
         if exclude_booking_pk:
             qs = qs.exclude(pk=exclude_booking_pk)
-        return qs.aggregate(total=Sum("quantity"))["total"] or 0
+        return self._peak_concurrent_units(qs, range_start=start_date, range_end=end_date)
 
     def available_quantity_for_range(self, start_date, end_date, exclude_booking_pk=None):
         """Return remaining unbooked units for [start_date, end_date]."""
         booked = self.booked_quantity_for_range(start_date, end_date, exclude_booking_pk=exclude_booking_pk)
         return max(0, self.quantity - booked)
+
+    def peak_active_booked_quantity(self):
+        """Return peak concurrent units across active upcoming/ongoing reservations."""
+        qs = self.bookings.filter(
+            status__in=[Booking.Status.PENDING, Booking.Status.CONFIRMED],
+            end_date__gte=timezone.localdate(),
+        )
+        return self._peak_concurrent_units(qs)
 
     def upcoming_bookings(self):
         """Active upcoming reservations used to display live availability."""
@@ -139,7 +182,10 @@ class Booking(models.Model):
     )
     start_date = models.DateField()
     end_date = models.DateField()
-    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])
+    quantity = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1), MaxValueValidator(10000)],
+    )
     total_price = models.DecimalField("total price (PHP)", max_digits=12, decimal_places=2)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     notes = models.TextField(blank=True, help_text="Pickup time, event details, or questions for the owner.")
@@ -149,6 +195,20 @@ class Booking(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(end_date__gte=F("start_date")),
+                name="booking_end_date_gte_start_date",
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=1),
+                name="booking_quantity_gte_1",
+            ),
+            models.CheckConstraint(
+                condition=Q(total_price__gte=Decimal("0.00")),
+                name="booking_total_price_gte_0",
+            ),
+        ]
 
     @property
     def rental_days(self):
