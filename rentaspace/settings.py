@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -9,10 +10,42 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-insecure-key-change-me")
-DEBUG = os.getenv("DJANGO_DEBUG", "True") == "True"
-ALLOWED_HOSTS = [h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
-CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+RUNNING_TESTS = (len(sys.argv) > 1 and sys.argv[1] == "test") or os.getenv("DJANGO_TEST_SQLITE") == "1"
+
+
+def _env_bool(name, default=False):
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+DEBUG = _env_bool("DJANGO_DEBUG", default=False)
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    if RUNNING_TESTS:
+        SECRET_KEY = "test-only-insecure-secret-key"
+    elif DEBUG:
+        SECRET_KEY = "dev-insecure-key-change-me"
+    else:
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set in .env when DJANGO_DEBUG is False."
+        )
+elif not DEBUG and not RUNNING_TESTS and SECRET_KEY == "dev-insecure-key-change-me":
+    raise ImproperlyConfigured(
+        "Replace the default DJANGO_SECRET_KEY in .env before running with DJANGO_DEBUG=False."
+    )
+
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if h.strip()
+]
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if o.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -57,10 +90,12 @@ TEMPLATES = [
 WSGI_APPLICATION = "rentaspace.wsgi.application"
 
 # ---------------------------------------------------------------- Database
-# Supabase PostgreSQL only. SQLite is NOT used (the flag below exists solely
-# so the automated test-suite can run without network access).
+# Supabase PostgreSQL only for runtime. Automated tests use an isolated
+# in-memory SQLite database because Supabase Session Pooler does not permit CREATE DATABASE.
 DATABASE_URL = os.getenv("DATABASE_URL")
-if DATABASE_URL:
+if RUNNING_TESTS:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
+elif DATABASE_URL:
     pooled_tx = ":6543" in DATABASE_URL  # Supabase transaction pooler
     DATABASES = {
         "default": dj_database_url.parse(
@@ -71,12 +106,10 @@ if DATABASE_URL:
     }
     if pooled_tx:
         DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
-elif os.getenv("DJANGO_TEST_SQLITE") == "1":
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
 else:
     raise ImproperlyConfigured(
         "DATABASE_URL is not set. Copy .env.example to .env and paste your Supabase "
-        "PostgreSQL connection string."
+        "PostgreSQL Session Pooler connection string."
     )
 
 # ---------------------------------------------------------------- Auth
@@ -106,9 +139,11 @@ USE_TZ = True
 # ---------------------------------------------------------------- Static / media
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+if not RUNNING_TESTS or (BASE_DIR / "staticfiles").exists():
+    STATIC_ROOT = BASE_DIR / "staticfiles"
+WHITENOISE_USE_FINDERS = True
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"                 # public: profile photos
+MEDIA_ROOT = BASE_DIR / "media"                 # public: profile & listing photos
 PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"  # private: ID / proof documents
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
@@ -116,6 +151,11 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MESSAGE_TAGS = {message_constants.ERROR: "danger"}
 
-if not DEBUG:
+# ---------------------------------------------------------------- Security
+SESSION_COOKIE_HTTPONLY = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = "DENY"
+
+if _env_bool("DJANGO_SECURE_COOKIES", default=not DEBUG):
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

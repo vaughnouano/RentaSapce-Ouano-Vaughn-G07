@@ -23,6 +23,14 @@ def forbidden(request, exception=None):
     return render(request, "403.html", status=403)
 
 
+def not_found(request, exception=None):
+    return render(request, "404.html", status=404)
+
+
+def server_error(request):
+    return render(request, "500.html", status=500)
+
+
 def home(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
@@ -68,7 +76,7 @@ def logout_view(request):
 
 @login_required
 def dashboard(request):
-    return redirect(ROLE_DASHBOARD[request.user.role])
+    return redirect(ROLE_DASHBOARD.get(request.user.role, "profile"))
 
 
 @role_required(User.Role.ADMIN)
@@ -134,7 +142,11 @@ def verification_document(request, pk, kind):
     f = {"id": owner.valid_id, "proof": owner.proof_of_ownership}.get(kind)
     if not f:
         raise Http404
-    return FileResponse(f.open("rb"), filename=f.name.rsplit("/", 1)[-1])
+    try:
+        handle = f.open("rb")
+    except (FileNotFoundError, OSError) as exc:
+        raise Http404("Verification document not found.") from exc
+    return FileResponse(handle, filename=f.name.rsplit("/", 1)[-1])
 
 
 @login_required
