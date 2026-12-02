@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}RentaSpace — The marketplace built for rentals{% endblock %}
+{% block body_class %}rs-home-page{% endblock %}
 {% block content %}
 <section class="rs-hero ui-animate-in">
   <div class="rs-hero-grid">
@@ -17,7 +18,7 @@
       <div class="rs-hero-trust">
         <span><span class="rs-dot" style="background:var(--rainbow-green)"></span> 0% Double Booking</span>
         <span><span class="rs-dot" style="background:var(--rainbow-yellow)"></span> Verified Local Owners</span>
-        <span><span class="rs-dot" style="background:var(--rainbow-blue)"></span> Instant PHP Pricing</span>
+        <span><span class="rs-dot" style="background:var(--rainbow-orange)"></span> Instant PHP Pricing</span>
       </div>
     </div>
 
@@ -37,7 +38,6 @@
     <span class="rs-marquee-item"><span class="rs-dot" style="background:var(--rainbow-red)"></span> Vehicles &amp; Transport</span>
     <span class="rs-marquee-item"><span class="rs-dot" style="background:var(--rainbow-green)"></span> Branded Local Storefronts</span>
     <span class="rs-marquee-item"><span class="rs-dot" style="background:var(--rainbow-blue)"></span> Live Date Availability</span>
-    <!-- Seamless loop duplicate -->
     <span class="rs-marquee-item" aria-hidden="true"><span class="rs-dot" style="background:var(--rainbow-green)"></span> Party &amp; Events</span>
     <span class="rs-marquee-item" aria-hidden="true"><span class="rs-dot" style="background:var(--rainbow-blue)"></span> Photography &amp; Video</span>
     <span class="rs-marquee-item" aria-hidden="true"><span class="rs-dot" style="background:var(--rainbow-purple)"></span> Audio &amp; Sound</span>
@@ -49,7 +49,7 @@
   </div>
 </div>
 
-<section class="ui-grid-3 ui-stagger" data-reveal aria-label="Platform highlights">
+<section class="ui-grid-3 ui-stagger" data-reveal aria-label="Platform highlights" style="margin-bottom:1.5rem">
   <div class="ui-card ui-card-padded ui-card-interactive">
     <div class="ui-feature-icon is-yellow" aria-hidden="true">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
@@ -59,7 +59,7 @@
   </div>
 
   <div class="ui-card ui-card-padded ui-card-interactive">
-    <div class="ui-feature-icon is-blue" aria-hidden="true">
+    <div class="ui-feature-icon is-purple" aria-hidden="true">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
     </div>
     <h2 style="margin-bottom:0.4rem">Live Availability</h2>
@@ -72,6 +72,42 @@
     </div>
     <h2 style="margin-bottom:0.4rem">Verified Local Owners</h2>
     <p class="muted text-sm" style="margin:0">Every business owner submits valid identification and inventory proof for admin approval before publishing listings.</p>
+  </div>
+</section>
+
+<section class="ui-card ui-card-padded rs-steps-card" data-reveal aria-label="How RentaSpace works">
+  <div class="ui-row-between" style="margin-bottom:1.1rem">
+    <div>
+      <h2 style="font-size:1.35rem;margin-bottom:0.2rem">How renting works on RentaSpace</h2>
+      <p class="muted text-sm" style="margin:0">Simple, transparent, and made for real local rental communities.</p>
+    </div>
+    <a class="ui-btn ui-btn-sm ui-btn-pill" href="{% url 'register' %}">Get started free</a>
+  </div>
+
+  <div class="ui-grid-3">
+    <div class="rs-step-pill">
+      <span class="rs-step-num" style="background:#fde19b">01</span>
+      <div>
+        <h3 style="margin-bottom:0.2rem">Find &amp; check live dates</h3>
+        <p class="muted text-xs" style="margin:0">Browse verified local storefronts by keyword, category, or city and check unit availability instantly.</p>
+      </div>
+    </div>
+
+    <div class="rs-step-pill">
+      <span class="rs-step-num" style="background:#d5eed0">02</span>
+      <div>
+        <h3 style="margin-bottom:0.2rem">Reserve with zero clashes</h3>
+        <p class="muted text-xs" style="margin:0">Pick your exact rental days and quantity — automatic overlap locks guarantee your gear is held for you.</p>
+      </div>
+    </div>
+
+    <div class="rs-step-pill">
+      <span class="rs-step-num" style="background:#e8ddf5">03</span>
+      <div>
+        <h3 style="margin-bottom:0.2rem">Pick up, use &amp; return</h3>
+        <p class="muted text-xs" style="margin:0">Track confirmation status from your dashboard and follow clear owner handover terms with confidence.</p>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}
