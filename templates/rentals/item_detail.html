@@ -1,124 +1,167 @@
 {% extends "base.html" %}
 {% block title %}{{ item.title }} - RentaSpace{% endblock %}
 {% block content %}
-<p style="margin-bottom:.75rem"><a href="{% url 'browse_items' %}">&larr; Back to Browse Rentals</a></p>
+<div style="margin-bottom:1rem">
+  <a class="ui-btn ui-btn-ghost ui-btn-sm ui-btn-pill" href="{% url 'browse_items' %}" style="padding-left:0.5rem">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    <span>Back to Browse Rentals</span>
+  </a>
+</div>
 
-<div class="detail-layout">
-  <div class="card">
-    {% if item.photo %}
-      <img class="item-hero" src="{{ item.photo.url }}" alt="{{ item.title }}">
-    {% else %}
-      <div class="item-hero placeholder">{{ item.category.name }}</div>
-    {% endif %}
-    <div class="row" style="margin-top:1rem;justify-content:space-between">
-      <span class="badge">{{ item.category.name }}</span>
-      {% if not item.is_active %}<span class="badge rejected">Inactive</span>{% endif %}
-    </div>
-    <h1 style="margin:.5rem 0 .25rem">{{ item.title }}</h1>
-    <div class="price-tag" style="font-size:1.4rem;margin-bottom:.75rem">
-      &#8369;{{ item.daily_rate|floatformat:2 }} <span class="muted" style="font-size:.9rem;font-weight:400">/ day</span>
-    </div>
-    <p>{{ item.description|linebreaksbr }}</p>
-
-    <dl style="margin-top:1rem">
-      <dt>Location</dt><dd>{{ item.location }}</dd>
-      <dt>Total units</dt><dd>{{ item.quantity }} unit{{ item.quantity|pluralize }}</dd>
-      <dt>Business</dt>
-      <dd>
-        <a href="{% url 'storefront_detail' item.owner.pk %}">
-          {{ item.storefront.name|default:item.owner.business_name|default:item.owner.display_name }}
-        </a>
-        {% if item.owner.verification_status == 'approved' %}
-          <span class="badge approved">Verified Business</span>
+<div class="ui-detail-layout ui-animate-in">
+  <div class="ui-stack">
+    <article class="ui-card ui-card-padded">
+      <div class="ui-hero-media">
+        {% if item.photo %}
+          <img src="{{ item.photo.url }}" alt="{{ item.title }}">
+        {% else %}
+          <div class="ui-item-placeholder" style="font-size:1rem">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <span>{{ item.category.name }}</span>
+          </div>
         {% endif %}
-      </dd>
-    </dl>
+      </div>
 
-    {% if item.rental_terms %}
-    <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--line)">
-      <h2>Rental Terms &amp; Handover</h2>
-      <p class="muted" style="margin:0">{{ item.rental_terms|linebreaksbr }}</p>
-    </div>
-    {% endif %}
+      <div class="ui-row-between" style="margin-bottom:0.65rem">
+        <span class="ui-badge ui-badge-blue">{{ item.category.name }}</span>
+        {% if not item.is_active %}
+          <span class="ui-badge badge rejected">Inactive</span>
+        {% endif %}
+      </div>
+
+      <h1 style="margin-bottom:0.4rem">{{ item.title }}</h1>
+
+      <div style="margin-bottom:1rem">
+        <span class="ui-price-lg">&#8369;{{ item.daily_rate|floatformat:2 }}</span>
+        <span class="muted text-sm">/ day</span>
+      </div>
+
+      <p style="font-size:0.96rem;color:var(--foreground);line-height:1.6">{{ item.description|linebreaksbr }}</p>
+
+      <hr class="ui-separator">
+
+      <dl class="ui-kv">
+        <div class="ui-kv-row"><dt>Location</dt><dd>{{ item.location }}</dd></div>
+        <div class="ui-kv-row"><dt>Total units</dt><dd class="tabular">{{ item.quantity }} unit{{ item.quantity|pluralize }}</dd></div>
+        <div class="ui-kv-row">
+          <dt>Business</dt>
+          <dd>
+            <span class="ui-row" style="justify-content:flex-end;gap:0.45rem">
+              <a class="font-semibold" href="{% url 'storefront_detail' item.owner.pk %}">
+                {{ item.storefront.name|default:item.owner.business_name|default:item.owner.display_name }}
+              </a>
+              {% if item.owner.verification_status == 'approved' %}
+                <span class="ui-badge badge approved">Verified Business</span>
+              {% endif %}
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      {% if item.rental_terms %}
+      <hr class="ui-separator">
+      <div>
+        <h2 style="margin-bottom:0.4rem">Rental Terms &amp; Handover</h2>
+        <p class="muted text-sm" style="margin:0;line-height:1.55">{{ item.rental_terms|linebreaksbr }}</p>
+      </div>
+      {% endif %}
+    </article>
   </div>
 
-  <div>
-    <div class="card" style="margin-bottom:1rem">
-      <h2>Live Availability Check</h2>
+  <aside class="ui-sticky-col">
+    <div class="ui-card ui-card-padded">
+      <h2 style="margin-bottom:0.2rem">Live Availability Check</h2>
+      <p class="muted text-xs" style="margin-bottom:0.9rem">Select dates to verify unbooked units in real time.</p>
       <form method="get">
-        <div class="field">
-          <label for="id_check_start">From</label>
-          <input id="id_check_start" class="input" type="date" name="check_start" value="{{ check_start }}">
+        <div class="ui-form-grid-2">
+          <div class="ui-field">
+            <label class="ui-label" for="id_check_start">From</label>
+            <input id="id_check_start" class="input" type="date" name="check_start" value="{{ check_start }}">
+          </div>
+          <div class="ui-field">
+            <label class="ui-label" for="id_check_end">To</label>
+            <input id="id_check_end" class="input" type="date" name="check_end" value="{{ check_end }}">
+          </div>
         </div>
-        <div class="field">
-          <label for="id_check_end">To</label>
-          <input id="id_check_end" class="input" type="date" name="check_end" value="{{ check_end }}">
-        </div>
-        <button class="btn sec sm" type="submit">Check dates</button>
+        <button class="ui-btn ui-btn-secondary ui-btn-sm ui-btn-full" type="submit">Check dates</button>
       </form>
+
       {% if availability_result %}
         {% if availability_result.error %}
-          <div class="msg danger" style="margin-top:.75rem;margin-bottom:0">{{ availability_result.error }}</div>
+          <div class="ui-alert ui-alert-danger" style="margin-top:0.85rem">{{ availability_result.error }}</div>
         {% elif availability_result.available > 0 %}
-          <div class="msg success" style="margin-top:.75rem;margin-bottom:0">
-            <strong>{{ availability_result.available }}</strong> of {{ item.quantity }} unit(s) available from {{ availability_result.start }} to {{ availability_result.end }}.
+          <div class="ui-alert ui-alert-success" style="margin-top:0.85rem">
+            <span><strong class="tabular">{{ availability_result.available }}</strong> of {{ item.quantity }} unit(s) available from {{ availability_result.start }} to {{ availability_result.end }}.</span>
           </div>
         {% else %}
-          <div class="msg danger" style="margin-top:.75rem;margin-bottom:0">
-            Fully booked from {{ availability_result.start }} to {{ availability_result.end }}.
+          <div class="ui-alert ui-alert-danger" style="margin-top:0.85rem">
+            <span>Fully booked from {{ availability_result.start }} to {{ availability_result.end }}.</span>
           </div>
         {% endif %}
       {% endif %}
     </div>
 
-    <div class="card">
+    <div class="ui-card ui-card-padded">
       {% if user == item.owner %}
-        <h2>Manage Listing</h2>
-        <p class="muted">You own this rental item.</p>
-        <div class="row">
-          <a class="btn" href="{% url 'item_edit' item.pk %}">Edit listing</a>
-          <a class="btn bad" href="{% url 'item_delete' item.pk %}">Delete</a>
+        <h2 style="margin-bottom:0.25rem">Manage Listing</h2>
+        <p class="muted text-sm" style="margin-bottom:1rem">You own this rental item.</p>
+        <div class="ui-row">
+          <a class="ui-btn ui-btn-brand ui-btn-pill" href="{% url 'item_edit' item.pk %}" style="flex:1">Edit listing</a>
+          <a class="ui-btn ui-btn-destructive-soft ui-btn-pill" href="{% url 'item_delete' item.pk %}">Delete</a>
         </div>
       {% elif user.is_customer %}
-        <h2>Reserve This Item</h2>
+        <h2 style="margin-bottom:0.25rem">Reserve This Item</h2>
+        <p class="muted text-xs" style="margin-bottom:1rem">Instant total calculation with zero double-booking.</p>
         <form method="post" action="{% url 'booking_create' item.pk %}">
           {% csrf_token %}
           {% if booking_form.non_field_errors %}
             {% for e in booking_form.non_field_errors %}
-              <div class="msg danger">{{ e }}</div>
+              <div class="ui-alert ui-alert-danger" style="margin-bottom:0.9rem">{{ e }}</div>
             {% endfor %}
           {% endif %}
           {% for field in booking_form %}
-          <div class="field">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
-            {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
-          </div>
+            {% include "components/field.html" with field=field %}
           {% endfor %}
-          <button class="btn" type="submit" style="width:100%">Request Reservation</button>
+
+          <div class="ui-estimate-box" data-price-estimator data-daily-rate="{{ item.daily_rate }}" style="display:none">
+            <div class="ui-estimate-row">
+              <span data-estimate-breakdown></span>
+            </div>
+            <div class="ui-estimate-total">
+              <span>Estimated Total</span>
+              <span data-estimate-total></span>
+            </div>
+          </div>
+
+          <button class="ui-btn ui-btn-brand ui-btn-full ui-btn-pill" type="submit" style="margin-top:0.25rem">Request Reservation</button>
         </form>
       {% else %}
-        <h2>Reservation</h2>
-        <p class="muted">Log in with a Customer account to reserve this item.</p>
+        <h2 style="margin-bottom:0.25rem">Reservation</h2>
+        <p class="muted text-sm" style="margin:0">Log in with a Customer account to reserve this item.</p>
       {% endif %}
     </div>
 
     {% if upcoming_bookings %}
-    <div class="card" style="margin-top:1rem">
-      <h2>Reserved Dates</h2>
-      <table>
-        <tr><th>Dates</th><th>Units</th><th>Status</th></tr>
-        {% for b in upcoming_bookings %}
-        <tr>
-          <td>{{ b.start_date }} &ndash; {{ b.end_date }}</td>
-          <td>{{ b.quantity }}</td>
-          <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
-        </tr>
-        {% endfor %}
-      </table>
+    <div class="ui-card ui-card-table">
+      <div class="ui-card-table-header" style="padding:1rem 1.15rem 0.7rem">
+        <h2 class="ui-card-title" style="font-size:0.96rem">Reserved Dates</h2>
+      </div>
+      <div class="ui-table-wrap">
+        <table class="ui-table ui-table-compact">
+          <thead><tr><th>Dates</th><th>Units</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for b in upcoming_bookings %}
+            <tr>
+              <td class="tabular">{{ b.start_date }} &ndash; {{ b.end_date }}</td>
+              <td class="tabular">{{ b.quantity }}</td>
+              <td><span class="ui-badge badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
     {% endif %}
-  </div>
+  </aside>
 </div>
 {% endblock %}

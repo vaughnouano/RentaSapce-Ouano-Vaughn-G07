@@ -1,8 +1,42 @@
 {% extends "base.html" %}
+{% block title %}RentaSpace — The marketplace built for rentals{% endblock %}
 {% block content %}
-<div class="card hero">
-  <h1>The marketplace built for rentals</h1>
-  <p class="muted">Branded storefronts, live availability and secure bookings - all in one place for local rental businesses and their customers.</p>
-  <p><a class="btn" href="{% url 'register' %}">Create an account</a> <a class="btn sec" href="{% url 'login' %}">Log in</a></p>
-</div>
+<section class="ui-hero ui-animate-in">
+  <div class="ui-hero-eyebrow">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+    <span>Verified Local Rental Marketplace</span>
+  </div>
+  <h1>The marketplace built for rentals.</h1>
+  <p class="ui-hero-sub">Branded storefronts, live availability, and secure date-based bookings — all in one quiet, dependable place for local rental businesses and their customers.</p>
+  <div class="ui-hero-actions">
+    <a class="ui-btn ui-btn-brand ui-btn-lg" href="{% url 'register' %}">Create an account</a>
+    <a class="ui-btn ui-btn-secondary ui-btn-lg" href="{% url 'login' %}">Log in</a>
+  </div>
+</section>
+
+<section class="ui-grid-3 ui-stagger" aria-label="Platform highlights">
+  <div class="ui-card ui-card-padded ui-card-interactive">
+    <div class="ui-feature-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+    </div>
+    <h2 style="margin-bottom:0.4rem">Branded Storefronts</h2>
+    <p class="muted text-sm" style="margin:0">Give your rental business a clean, dedicated home with curated inventory, clear terms, and transparent daily pricing in PHP.</p>
+  </div>
+
+  <div class="ui-card ui-card-padded ui-card-interactive">
+    <div class="ui-feature-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+    </div>
+    <h2 style="margin-bottom:0.4rem">Live Availability</h2>
+    <p class="muted text-sm" style="margin:0">Check real-time unit availability across exact dates with automated double-booking protection built right into every reservation.</p>
+  </div>
+
+  <div class="ui-card ui-card-padded ui-card-interactive">
+    <div class="ui-feature-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+    </div>
+    <h2 style="margin-bottom:0.4rem">Verified Local Owners</h2>
+    <p class="muted text-sm" style="margin:0">Every business owner submits valid identification and inventory proof for admin approval before publishing listings.</p>
+  </div>
+</section>
 {% endblock %}

@@ -1,28 +1,35 @@
 {% extends "base.html" %}
 {% block title %}Edit Reservation #{{ booking.pk }} - RentaSpace{% endblock %}
 {% block content %}
-<div class="card narrow">
-  <h1>Edit Reservation #{{ booking.pk }}</h1>
-  <p class="muted">Item: <strong>{{ booking.item.title }}</strong> (&#8369;{{ booking.item.daily_rate|floatformat:2 }} / day)</p>
-  <form method="post">
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-      {% for e in form.non_field_errors %}
-        <div class="msg danger">{{ e }}</div>
-      {% endfor %}
-    {% endif %}
-    {% for field in form %}
-    <div class="field">
-      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-      {{ field }}
-      {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
-      {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+<div class="ui-container-sm ui-animate-in">
+  <div class="ui-card">
+    <div class="ui-card-header">
+      <h1 style="font-size:1.5rem">Edit Reservation <span class="tabular">#{{ booking.pk }}</span></h1>
+      <p class="ui-card-desc">Item: <strong style="color:var(--foreground)">{{ booking.item.title }}</strong> (&#8369;{{ booking.item.daily_rate|floatformat:2 }} / day)</p>
     </div>
-    {% endfor %}
-    <div class="row">
-      <button class="btn" type="submit">Save changes</button>
-      <a class="btn sec" href="{% url 'booking_detail' booking.pk %}">Cancel</a>
+    <div class="ui-card-content">
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          {% for e in form.non_field_errors %}
+            <div class="ui-alert ui-alert-danger" style="margin-bottom:1rem">{{ e }}</div>
+          {% endfor %}
+        {% endif %}
+        {% for field in form %}
+          {% include "components/field.html" with field=field %}
+        {% endfor %}
+
+        <div class="ui-estimate-box" data-price-estimator data-daily-rate="{{ booking.item.daily_rate }}" style="display:none">
+          <div class="ui-estimate-row"><span data-estimate-breakdown></span></div>
+          <div class="ui-estimate-total"><span>Estimated Total</span><span data-estimate-total></span></div>
+        </div>
+
+        <div class="ui-row" style="margin-top:1rem">
+          <button class="ui-btn ui-btn-brand ui-btn-pill" type="submit">Save changes</button>
+          <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'booking_detail' booking.pk %}">Cancel</a>
+        </div>
+      </form>
     </div>
-  </form>
+  </div>
 </div>
 {% endblock %}

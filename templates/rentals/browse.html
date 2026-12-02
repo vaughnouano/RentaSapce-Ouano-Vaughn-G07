@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Browse Rentals - RentaSpace{% endblock %}
 {% block content %}
-<div class="row" style="justify-content:space-between;margin-bottom:1rem">
+<div class="ui-page-header ui-animate-in">
   <div>
-    <h1 style="margin-bottom:.25rem">Browse Rentals</h1>
-    <p class="muted" style="margin:0">Discover verified local rental items and storefronts.</p>
+    <h1>Browse Rentals</h1>
+    <p class="ui-page-subtitle">Discover verified local rental items and branded storefronts.</p>
   </div>
 </div>
 
-<form method="get" class="card" style="margin-bottom:1.25rem">
-  <div class="filter-bar">
-    <div class="field" style="margin:0;flex:2">
-      <label for="id_q">Keyword</label>
+<form method="get" class="ui-card ui-filter-card ui-animate-in">
+  <div class="ui-filter-bar">
+    <div class="ui-field" style="margin:0">
+      <label class="ui-label" for="id_q">Keyword</label>
       <input id="id_q" class="input" type="text" name="q" value="{{ q }}" placeholder="Search items, businesses, or descriptions...">
     </div>
-    <div class="field" style="margin:0;flex:1">
-      <label for="id_cat">Category</label>
+    <div class="ui-field" style="margin:0">
+      <label class="ui-label" for="id_cat">Category</label>
       <select id="id_cat" class="input" name="category">
         <option value="">All categories</option>
         {% for c in categories %}
@@ -23,47 +23,70 @@
         {% endfor %}
       </select>
     </div>
-    <div class="field" style="margin:0;flex:1">
-      <label for="id_loc">Location</label>
+    <div class="ui-field" style="margin:0">
+      <label class="ui-label" for="id_loc">Location</label>
       <input id="id_loc" class="input" type="text" name="location" value="{{ location }}" placeholder="e.g. Cebu City">
     </div>
-    <div style="display:flex;gap:.5rem;align-items:flex-end">
-      <button class="btn" type="submit">Search</button>
+    <div class="ui-row" style="gap:0.45rem;flex-wrap:nowrap">
+      <button class="ui-btn ui-btn-brand" type="submit">Search</button>
       {% if q or selected_category or location %}
-        <a class="btn sec" href="{% url 'browse_items' %}">Clear</a>
+        <a class="ui-btn ui-btn-secondary" href="{% url 'browse_items' %}">Clear</a>
       {% endif %}
     </div>
   </div>
 </form>
 
 {% if items %}
-<div class="grid items-grid">
+<section class="ui-items-grid ui-stagger" aria-label="Rental listings">
   {% for item in items %}
-  <div class="card item-card">
-    {% if item.photo %}
-      <img class="item-thumb" src="{{ item.photo.url }}" alt="{{ item.title }}">
-    {% else %}
-      <div class="item-thumb placeholder">{{ item.category.name }}</div>
-    {% endif %}
-    <div style="margin-top:.75rem">
-      <div class="row" style="justify-content:space-between;gap:.5rem">
-        <span class="badge">{{ item.category.name }}</span>
-        <span class="muted" style="font-size:.82rem">{{ item.location }}</span>
+  <article class="ui-card ui-card-interactive ui-item-card">
+    <a class="ui-item-media" href="{% url 'item_detail' item.pk %}" aria-label="{{ item.title }}">
+      {% if item.photo %}
+        <img src="{{ item.photo.url }}" alt="{{ item.title }}">
+      {% else %}
+        <div class="ui-item-placeholder">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span>{{ item.category.name }}</span>
+        </div>
+      {% endif %}
+    </a>
+
+    <div class="ui-item-body">
+      <div class="ui-row-between" style="gap:0.5rem">
+        <span class="ui-badge ui-badge-blue">{{ item.category.name }}</span>
+        <span class="subtle text-xs">{{ item.location }}</span>
       </div>
-      <h2 style="margin:.45rem 0 .25rem"><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></h2>
-      <div class="price-tag">&#8369;{{ item.daily_rate|floatformat:2 }} <span class="muted" style="font-size:.85rem;font-weight:400">/ day</span></div>
-      <p class="muted" style="font-size:.88rem;margin:.4rem 0 .75rem">
-        By <a href="{% url 'storefront_detail' item.owner.pk %}">{{ item.storefront.name|default:item.owner.business_name|default:item.owner.display_name }}</a>
-        · {{ item.quantity }} unit{{ item.quantity|pluralize }}
+
+      <h2 class="ui-item-title">
+        <a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a>
+      </h2>
+
+      <p class="muted text-xs" style="margin:0 0 0.75rem">
+        By <a class="font-medium" href="{% url 'storefront_detail' item.owner.pk %}">{{ item.storefront.name|default:item.owner.business_name|default:item.owner.display_name }}</a>
+        &middot; <span class="tabular">{{ item.quantity }} unit{{ item.quantity|pluralize }}</span>
       </p>
-      <a class="btn sm" href="{% url 'item_detail' item.pk %}">View &amp; Book</a>
+
+      <div class="ui-item-footer">
+        <div>
+          <span class="ui-price">&#8369;{{ item.daily_rate|floatformat:2 }}</span>
+          <span class="muted text-xs">/ day</span>
+        </div>
+        <a class="ui-btn ui-btn-sm ui-btn-pill" href="{% url 'item_detail' item.pk %}">View &amp; Book</a>
+      </div>
     </div>
-  </div>
+  </article>
   {% endfor %}
-</div>
+</section>
 {% else %}
-<div class="card">
-  <p class="muted" style="margin:0">No rental items matched your search. Try clearing filters or checking back later.</p>
+<div class="ui-card ui-empty ui-animate-in">
+  <div class="ui-empty-icon" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  </div>
+  <h3>No rental items found</h3>
+  <p>No listings matched your current search criteria. Try adjusting or clearing your filters.</p>
+  {% if q or selected_category or location %}
+    <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'browse_items' %}">Clear filters</a>
+  {% endif %}
 </div>
 {% endif %}
 {% endblock %}
