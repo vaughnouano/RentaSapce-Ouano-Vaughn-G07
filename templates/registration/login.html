@@ -1,12 +1,29 @@
 {% extends "base.html" %}
 {% block title %}Log in - RentaSpace{% endblock %}
 {% block content %}
-<div class="card narrow"><h1>Log in</h1>
-<form method="post" novalidate>{% csrf_token %}
-  <input type="hidden" name="next" value="{{ next }}">
-  <div class="field"><label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>{{ form.username }}{% for e in form.username.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
-  <div class="field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}{% for e in form.password.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
-  <button class="btn" type="submit">Log in</button>
-</form>
-<p class="muted">No account yet? <a href="{% url 'register' %}">Sign up</a></p></div>
+<div class="ui-container-sm ui-animate-in">
+  <div class="ui-card">
+    <div class="ui-card-header" style="text-align:center;padding-top:1.75rem">
+      <div class="ui-brand-mark" style="width:40px;height:40px;border-radius:12px;margin:0 auto 0.9rem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5Z"/></svg>
+      </div>
+      <h1 style="font-size:1.55rem">Sign in to RentaSpace</h1>
+      <p class="ui-card-desc">Enter your username or email to continue.</p>
+    </div>
+
+    <div class="ui-card-content">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include "components/field.html" with field=form.username %}
+        {% include "components/field.html" with field=form.password %}
+        <button class="ui-btn ui-btn-brand ui-btn-full" type="submit" style="margin-top:0.5rem">Log in</button>
+      </form>
+      <hr class="ui-separator">
+      <p class="muted text-sm" style="text-align:center;margin:0">
+        No account yet? <a class="font-medium" href="{% url 'register' %}">Create one</a>
+      </p>
+    </div>
+  </div>
+</div>
 {% endblock %}

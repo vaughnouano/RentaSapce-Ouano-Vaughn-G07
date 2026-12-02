@@ -1,58 +1,74 @@
 {% extends "base.html" %}
 {% block title %}My Rental Listings - RentaSpace{% endblock %}
 {% block content %}
-<div class="row" style="justify-content:space-between;margin-bottom:1rem">
+<div class="ui-page-header ui-animate-in">
   <div>
-    <h1 style="margin-bottom:.25rem">My Rental Listings</h1>
-    <p class="muted" style="margin:0">Add, edit, and manage your rental inventory from one dashboard.</p>
+    <h1>My Rental Listings</h1>
+    <p class="ui-page-subtitle">Add, edit, and manage your rental inventory from one clean workspace.</p>
   </div>
   {% if user.verification_status == 'approved' %}
-    <a class="btn" href="{% url 'item_create' %}">+ Add rental item</a>
+    <a class="ui-btn ui-btn-brand ui-btn-pill" href="{% url 'item_create' %}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Add rental item</span>
+    </a>
   {% endif %}
 </div>
 
 {% if user.verification_status != 'approved' %}
-  <div class="msg warning">Your business verification is currently <strong>{{ user.get_verification_status_display }}</strong>. Adding new listings is enabled once an admin approves your business.</div>
+  <div class="ui-alert ui-alert-warning" style="margin-bottom:1.25rem">
+    <span class="ui-alert-body">Your business verification is currently <strong>{{ user.get_verification_status_display }}</strong>. Adding new listings is enabled once an admin approves your business.</span>
+  </div>
 {% endif %}
 
-<div class="card">
+<section class="ui-card ui-card-table ui-animate-in">
 {% if items %}
-<table>
-  <thead>
-    <tr>
-      <th>Item</th>
-      <th>Category</th>
-      <th>Daily Rate</th>
-      <th>Units</th>
-      <th>Location</th>
-      <th>Status</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-  {% for item in items %}
-    <tr>
-      <td><a href="{% url 'item_detail' item.pk %}"><strong>{{ item.title }}</strong></a></td>
-      <td>{{ item.category.name }}</td>
-      <td>&#8369;{{ item.daily_rate|floatformat:2 }}</td>
-      <td>{{ item.quantity }}</td>
-      <td>{{ item.location }}</td>
-      <td>
-        {% if item.is_active %}<span class="badge approved">Active</span>
-        {% else %}<span class="badge rejected">Inactive</span>{% endif %}
-      </td>
-      <td>
-        <div class="row" style="gap:.4rem">
-          <a class="btn sec sm" href="{% url 'item_edit' item.pk %}">Edit</a>
-          <a class="btn bad sm" href="{% url 'item_delete' item.pk %}">Delete</a>
-        </div>
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+  <div class="ui-table-wrap">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th>Daily Rate</th>
+          <th>Units</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in items %}
+        <tr>
+          <td><a class="font-semibold" style="color:var(--foreground)" href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></td>
+          <td><span class="ui-badge ui-badge-blue">{{ item.category.name }}</span></td>
+          <td class="tabular font-semibold">&#8369;{{ item.daily_rate|floatformat:2 }}</td>
+          <td class="tabular">{{ item.quantity }}</td>
+          <td class="muted">{{ item.location }}</td>
+          <td>
+            {% if item.is_active %}<span class="ui-badge badge approved">Active</span>
+            {% else %}<span class="ui-badge badge rejected">Inactive</span>{% endif %}
+          </td>
+          <td>
+            <div class="ui-row" style="justify-content:flex-end;gap:0.4rem">
+              <a class="ui-btn ui-btn-secondary ui-btn-sm" href="{% url 'item_edit' item.pk %}">Edit</a>
+              <a class="ui-btn ui-btn-destructive-soft ui-btn-sm" href="{% url 'item_delete' item.pk %}">Delete</a>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% else %}
-  <p class="muted" style="margin:0">You have not added any rental items yet.</p>
+  <div class="ui-empty">
+    <div class="ui-empty-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+    </div>
+    <h3>No rental items yet</h3>
+    <p>Publish your first listing to start receiving date-based reservations from local customers.</p>
+    {% if user.verification_status == 'approved' %}
+      <a class="ui-btn ui-btn-brand ui-btn-pill" href="{% url 'item_create' %}">+ Add rental item</a>
+    {% endif %}
+  </div>
 {% endif %}
-</div>
+</section>
 {% endblock %}

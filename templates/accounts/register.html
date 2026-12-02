@@ -1,24 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Sign up - RentaSpace{% endblock %}
+{% block title %}Create Account - RentaSpace{% endblock %}
 {% block content %}
-<div class="card wide"><h1>Create your account</h1>
-<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
-  {% for field in form %}
-  <div class="field" {% if field.name == 'business_name' or field.name == 'valid_id' or field.name == 'proof_of_ownership' %}data-owner-wrap{% endif %}>
-    <label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
-    {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
-    {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+<div class="ui-container-md ui-animate-in">
+  <div class="ui-card">
+    <div class="ui-card-header">
+      <h1 style="font-size:1.6rem">Create your account</h1>
+      <p class="ui-card-desc">Join RentaSpace as a renter or register your local rental business.</p>
+    </div>
+
+    <div class="ui-card-content">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          {% for e in form.non_field_errors %}
+            <div class="ui-alert ui-alert-danger" style="margin-bottom:1rem">{{ e }}</div>
+          {% endfor %}
+        {% endif %}
+
+        {% for field in form %}
+          {% if field.name == 'business_name' or field.name == 'valid_id' or field.name == 'proof_of_ownership' %}
+            {% include "components/field.html" with field=field allow_html_help=True wrap_attr="data-owner-wrap" %}
+          {% else %}
+            {% include "components/field.html" with field=field allow_html_help=True %}
+          {% endif %}
+        {% endfor %}
+
+        <button class="ui-btn ui-btn-brand ui-btn-full" type="submit" style="margin-top:0.5rem">Create account</button>
+      </form>
+      <hr class="ui-separator">
+      <p class="muted text-sm" style="text-align:center;margin:0">
+        Already registered? <a class="font-medium" href="{% url 'login' %}">Log in</a>
+      </p>
+    </div>
   </div>
-  {% endfor %}
-  {% for e in form.non_field_errors %}<div class="err">{{ e }}</div>{% endfor %}
-  <button class="btn" type="submit">Create account</button>
-</form>
-<p class="muted">Already registered? <a href="{% url 'login' %}">Log in</a></p></div>
+</div>
 {% endblock %}
 {% block scripts %}
 <script>
-const role=document.getElementById('id_role');
-function toggle(){const on=role.value==='owner';document.querySelectorAll('[data-owner-wrap]').forEach(e=>e.style.display=on?'':'none');}
-role.addEventListener('change',toggle);toggle();
+(function () {
+  var role = document.getElementById("id_role");
+  if (!role) return;
+  function toggle() {
+    var on = role.value === "owner";
+    document.querySelectorAll("[data-owner-wrap]").forEach(function (el) {
+      el.style.display = on ? "" : "none";
+    });
+  }
+  role.addEventListener("change", toggle);
+  toggle();
+})();
 </script>
 {% endblock %}

@@ -1,14 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Delete Listing - RentaSpace{% endblock %}
 {% block content %}
-<div class="card narrow">
-  <h1>Delete Rental Item</h1>
-  <p>Are you sure you want to delete <strong>{{ item.title }}</strong>? This action cannot be undone.</p>
+<div class="ui-card ui-status-page ui-animate-in">
+  <div class="ui-status-icon is-danger" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+  </div>
+  <h1 style="font-size:1.45rem;margin-bottom:0.5rem">Delete Rental Item</h1>
+  <p class="muted" style="margin-bottom:1.5rem">Are you sure you want to permanently delete <strong>{{ item.title }}</strong>? This action cannot be undone.</p>
   <form method="post">
     {% csrf_token %}
-    <div class="row">
-      <button class="btn bad" type="submit">Yes, delete</button>
-      <a class="btn sec" href="{% url 'my_items' %}">Cancel</a>
+    <div class="ui-row" style="justify-content:center">
+      <button class="ui-btn ui-btn-destructive ui-btn-pill" type="submit">Yes, delete</button>
+      <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'my_items' %}">Cancel</a>
     </div>
   </form>
 </div>

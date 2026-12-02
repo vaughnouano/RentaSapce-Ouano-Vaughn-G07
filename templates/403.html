@@ -1,7 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Access denied{% endblock %}
+{% block title %}Access denied - RentaSpace{% endblock %}
 {% block content %}
-<div class="card narrow"><h1>403 - Access denied</h1>
-<p>You don't have permission to view this page.</p>
-<a class="btn" href="{% url 'dashboard' %}">Go to my dashboard</a></div>
+<div class="ui-card ui-status-page ui-animate-in">
+  <div class="ui-status-icon is-danger" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  </div>
+  <h1 style="margin-bottom:0.5rem">403 - Access denied</h1>
+  <p class="muted" style="margin-bottom:1.5rem">You don't have permission to view this page.</p>
+  <div class="ui-row" style="justify-content:center">
+    <a class="ui-btn ui-btn-brand ui-btn-pill" href="{% url 'dashboard' %}">Go to my dashboard</a>
+    <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'browse_items' %}">Browse rentals</a>
+  </div>
+</div>
 {% endblock %}

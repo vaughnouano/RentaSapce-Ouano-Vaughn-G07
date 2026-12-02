@@ -1,14 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Cancel Reservation #{{ booking.pk }} - RentaSpace{% endblock %}
 {% block content %}
-<div class="card narrow">
-  <h1>Cancel Reservation #{{ booking.pk }}</h1>
-  <p>Are you sure you want to cancel your reservation for <strong>{{ booking.item.title }}</strong> ({{ booking.start_date }} to {{ booking.end_date }})?</p>
+<div class="ui-card ui-status-page ui-animate-in">
+  <div class="ui-status-icon is-danger" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+  </div>
+  <h1 style="font-size:1.45rem;margin-bottom:0.5rem">Cancel Reservation #{{ booking.pk }}</h1>
+  <p class="muted" style="margin-bottom:1.5rem">Are you sure you want to cancel your reservation for <strong>{{ booking.item.title }}</strong> (<span class="tabular">{{ booking.start_date }}</span> to <span class="tabular">{{ booking.end_date }}</span>)?</p>
   <form method="post">
     {% csrf_token %}
-    <div class="row">
-      <button class="btn bad" type="submit">Yes, cancel reservation</button>
-      <a class="btn sec" href="{% url 'booking_detail' booking.pk %}">Keep reservation</a>
+    <div class="ui-row" style="justify-content:center">
+      <button class="ui-btn ui-btn-destructive ui-btn-pill" type="submit">Yes, cancel reservation</button>
+      <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'booking_detail' booking.pk %}">Keep reservation</a>
     </div>
   </form>
 </div>

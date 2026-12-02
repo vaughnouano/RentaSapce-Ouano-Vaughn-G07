@@ -1,0 +1,30 @@
+<div class="ui-field{% if field.errors %} has-error{% endif %}"{% if wrap_attr %} {{ wrap_attr }}{% endif %}>
+  {% if field.field.widget.input_type == "checkbox" %}
+    <label class="ui-switch-row" for="{{ field.id_for_label }}">
+      <span>
+        <span class="font-medium" style="display:block">{{ field.label }}</span>
+        {% if field.help_text %}<span class="ui-help" style="display:block;margin-top:0.1rem">{{ field.help_text }}</span>{% endif %}
+      </span>
+      {{ field }}
+    </label>
+  {% elif field.field.widget.input_type == "password" %}
+    <label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="ui-input-wrap">
+      {{ field }}
+      <button type="button" class="ui-input-toggle" data-toggle-password aria-label="Show password" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    {% if field.help_text %}<div class="ui-help">{% if allow_html_help %}{{ field.help_text|safe }}{% else %}{{ field.help_text }}{% endif %}</div>{% endif %}
+  {% else %}
+    <label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<div class="ui-help">{% if allow_html_help %}{{ field.help_text|safe }}{% else %}{{ field.help_text }}{% endif %}</div>{% endif %}
+  {% endif %}
+  {% for e in field.errors %}
+    <div class="ui-err" role="alert">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>{{ e }}</span>
+    </div>
+  {% endfor %}
+</div>

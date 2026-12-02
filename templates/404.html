@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Page not found - RentaSpace{% endblock %}
 {% block content %}
-<div class="card narrow">
-  <h1>404 - Page not found</h1>
-  <p class="muted">The page or record you requested could not be found. It may have been moved, deleted, or the URL may be incorrect.</p>
-  <div class="row" style="margin-top:1rem">
+<div class="ui-card ui-status-page ui-animate-in">
+  <div class="ui-status-icon" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+  </div>
+  <h1 style="margin-bottom:0.5rem">404 - Page not found</h1>
+  <p class="muted" style="margin-bottom:1.5rem">The page or record you requested could not be found. It may have been moved, deleted, or the URL may be incorrect.</p>
+  <div class="ui-row" style="justify-content:center">
     {% if user.is_authenticated %}
-      <a class="btn" href="{% url 'browse_items' %}">Browse rentals</a>
-      <a class="btn sec" href="{% url 'dashboard' %}">Go to my dashboard</a>
+      <a class="ui-btn ui-btn-brand ui-btn-pill" href="{% url 'browse_items' %}">Browse rentals</a>
+      <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'dashboard' %}">Go to my dashboard</a>
     {% else %}
-      <a class="btn" href="{% url 'home' %}">Back to home</a>
-      <a class="btn sec" href="{% url 'login' %}">Log in</a>
+      <a class="ui-btn ui-btn-brand ui-btn-pill" href="{% url 'home' %}">Back to home</a>
+      <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'login' %}">Log in</a>
     {% endif %}
   </div>
 </div>

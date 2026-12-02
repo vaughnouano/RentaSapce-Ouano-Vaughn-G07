@@ -1,57 +1,77 @@
 {% extends "base.html" %}
 {% block title %}{{ storefront.name|default:owner_user.business_name|default:owner_user.display_name }} - RentaSpace{% endblock %}
 {% block content %}
-<div class="card" style="margin-bottom:1.25rem">
+<section class="ui-card ui-card-padded ui-animate-in" style="margin-bottom:1.5rem">
   {% if storefront and storefront.banner %}
-    <img class="store-banner" src="{{ storefront.banner.url }}" alt="{{ storefront.name }}">
+    <img class="ui-store-banner" src="{{ storefront.banner.url }}" alt="{{ storefront.name }}">
   {% endif %}
-  <div class="row" style="justify-content:space-between;align-items:flex-start">
+  <div class="ui-row-between" style="align-items:flex-start">
     <div>
-      <h1 style="margin-bottom:.25rem">
-        {{ storefront.name|default:owner_user.business_name|default:owner_user.display_name }}
+      <div class="ui-row" style="gap:0.65rem;margin-bottom:0.3rem">
+        <h1>{{ storefront.name|default:owner_user.business_name|default:owner_user.display_name }}</h1>
         {% if owner_user.verification_status == 'approved' %}
-          <span class="badge approved">Verified Business</span>
+          <span class="ui-badge badge approved">Verified Business</span>
         {% endif %}
-      </h1>
+      </div>
       {% if storefront and storefront.tagline %}
-        <p class="muted" style="margin:.1rem 0 .5rem;font-size:1.05rem">{{ storefront.tagline }}</p>
+        <p style="font-size:1.02rem;color:var(--muted-foreground);margin:0 0 0.55rem">{{ storefront.tagline }}</p>
       {% endif %}
-      <p class="muted" style="margin:0;font-size:.9rem">
-        Owner: {{ owner_user.display_name }}
-        {% if storefront and storefront.location %} · {{ storefront.location }}{% endif %}
-        {% if storefront and storefront.contact_phone %} · {{ storefront.contact_phone }}{% endif %}
+      <p class="subtle text-sm" style="margin:0">
+        Owner: <strong style="color:var(--foreground);font-weight:550">{{ owner_user.display_name }}</strong>
+        {% if storefront and storefront.location %} &middot; {{ storefront.location }}{% endif %}
+        {% if storefront and storefront.contact_phone %} &middot; <span class="tabular">{{ storefront.contact_phone }}</span>{% endif %}
       </p>
     </div>
     {% if user == owner_user %}
-      <a class="btn sec sm" href="{% url 'storefront_edit' %}">Edit storefront</a>
+      <a class="ui-btn ui-btn-secondary ui-btn-sm ui-btn-pill" href="{% url 'storefront_edit' %}">Edit storefront</a>
     {% endif %}
   </div>
   {% if storefront and storefront.description %}
-    <p style="margin:1rem 0 0">{{ storefront.description|linebreaksbr }}</p>
+    <hr class="ui-separator">
+    <p style="margin:0;color:var(--foreground);line-height:1.6">{{ storefront.description|linebreaksbr }}</p>
   {% endif %}
+</section>
+
+<div class="ui-row-between" style="margin-bottom:1rem">
+  <h2>Available Rental Items <span class="muted tabular" style="font-weight:500">({{ items.count }})</span></h2>
 </div>
 
-<h2>Available Rental Items ({{ items.count }})</h2>
 {% if items %}
-<div class="grid items-grid">
+<section class="ui-items-grid ui-stagger">
   {% for item in items %}
-  <div class="card item-card">
-    {% if item.photo %}
-      <img class="item-thumb" src="{{ item.photo.url }}" alt="{{ item.title }}">
-    {% else %}
-      <div class="item-thumb placeholder">{{ item.category.name }}</div>
-    {% endif %}
-    <div style="margin-top:.75rem">
-      <span class="badge">{{ item.category.name }}</span>
-      <h2 style="margin:.45rem 0 .25rem"><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></h2>
-      <div class="price-tag">&#8369;{{ item.daily_rate|floatformat:2 }} <span class="muted" style="font-size:.85rem;font-weight:400">/ day</span></div>
-      <p class="muted" style="font-size:.88rem;margin:.35rem 0 .75rem">{{ item.location }} · {{ item.quantity }} unit{{ item.quantity|pluralize }}</p>
-      <a class="btn sm" href="{% url 'item_detail' item.pk %}">View details</a>
+  <article class="ui-card ui-card-interactive ui-item-card">
+    <a class="ui-item-media" href="{% url 'item_detail' item.pk %}" aria-label="{{ item.title }}">
+      {% if item.photo %}
+        <img src="{{ item.photo.url }}" alt="{{ item.title }}">
+      {% else %}
+        <div class="ui-item-placeholder">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span>{{ item.category.name }}</span>
+        </div>
+      {% endif %}
+    </a>
+    <div class="ui-item-body">
+      <div class="ui-row-between" style="gap:0.5rem">
+        <span class="ui-badge ui-badge-blue">{{ item.category.name }}</span>
+        <span class="subtle text-xs">{{ item.location }}</span>
+      </div>
+      <h2 class="ui-item-title"><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></h2>
+      <p class="muted text-xs tabular" style="margin:0 0 0.75rem">{{ item.quantity }} unit{{ item.quantity|pluralize }} available</p>
+      <div class="ui-item-footer">
+        <div>
+          <span class="ui-price">&#8369;{{ item.daily_rate|floatformat:2 }}</span>
+          <span class="muted text-xs">/ day</span>
+        </div>
+        <a class="ui-btn ui-btn-sm ui-btn-pill" href="{% url 'item_detail' item.pk %}">View details</a>
+      </div>
     </div>
-  </div>
+  </article>
   {% endfor %}
-</div>
+</section>
 {% else %}
-<div class="card"><p class="muted" style="margin:0">No active rental items listed yet.</p></div>
+<div class="ui-card ui-empty">
+  <h3>No active listings yet</h3>
+  <p style="margin-bottom:0">This storefront has not published any active rental items yet.</p>
+</div>
 {% endif %}
 {% endblock %}

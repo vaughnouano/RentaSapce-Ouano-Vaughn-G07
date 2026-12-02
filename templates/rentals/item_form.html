@@ -1,28 +1,29 @@
 {% extends "base.html" %}
 {% block title %}{% if is_edit %}Edit Listing{% else %}Add Rental Item{% endif %} - RentaSpace{% endblock %}
 {% block content %}
-<div class="card wide">
-  <h1>{% if is_edit %}Edit Rental Item{% else %}Add Rental Item{% endif %}</h1>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {% for field in form %}
-    <div class="field">
-      {% if field.field.widget.input_type == "checkbox" %}
-        <label style="display:flex;align-items:center;gap:.5rem;font-weight:600">
-          {{ field }} {{ field.label }}
-        </label>
-      {% else %}
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-      {% endif %}
-      {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
-      {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+<div class="ui-container-md ui-animate-in">
+  <div class="ui-card">
+    <div class="ui-card-header">
+      <h1 style="font-size:1.55rem">{% if is_edit %}Edit Rental Item{% else %}Add Rental Item{% endif %}</h1>
+      <p class="ui-card-desc">Provide clear details, daily pricing in PHP, available stock, and handover rules.</p>
     </div>
-    {% endfor %}
-    <div class="row">
-      <button class="btn" type="submit">{% if is_edit %}Save changes{% else %}Publish listing{% endif %}</button>
-      <a class="btn sec" href="{% url 'my_items' %}">Cancel</a>
+    <div class="ui-card-content">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          {% for e in form.non_field_errors %}
+            <div class="ui-alert ui-alert-danger" style="margin-bottom:1rem">{{ e }}</div>
+          {% endfor %}
+        {% endif %}
+        {% for field in form %}
+          {% include "components/field.html" with field=field %}
+        {% endfor %}
+        <div class="ui-row" style="margin-top:1.25rem">
+          <button class="ui-btn ui-btn-brand ui-btn-pill" type="submit">{% if is_edit %}Save changes{% else %}Publish listing{% endif %}</button>
+          <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'my_items' %}">Cancel</a>
+        </div>
+      </form>
     </div>
-  </form>
+  </div>
 </div>
 {% endblock %}
