@@ -1,19 +1,45 @@
 {% extends "base.html" %}
-{% block title %}My Profile{% endblock %}
+{% block title %}My Profile - RentaSpace{% endblock %}
 {% block content %}
-<div class="card wide"><h1>My profile</h1>
-<div class="row" style="margin-bottom:1rem">
-  {% if profile_user.profile_photo %}<img class="avatar" src="{{ profile_user.profile_photo.url }}" alt="Profile photo">
-  {% else %}<div class="avatar">{{ profile_user.username|slice:":1"|upper }}</div>{% endif %}
-  <div><strong style="font-size:1.2rem">{{ profile_user.display_name }}</strong><br><span class="badge">{{ profile_user.get_role_display }}</span></div>
+<div class="ui-container-md ui-animate-in">
+  <div class="ui-card">
+    <div class="ui-card-header">
+      <div class="ui-row" style="gap:1.15rem">
+        {% if profile_user.profile_photo %}
+          <img class="ui-avatar" src="{{ profile_user.profile_photo.url }}" alt="Profile photo">
+        {% else %}
+          <div class="ui-avatar" aria-hidden="true">{{ profile_user.username|slice:":1"|upper }}</div>
+        {% endif %}
+        <div>
+          <h1 style="font-size:1.55rem;margin-bottom:0.35rem">{{ profile_user.display_name }}</h1>
+          <div class="ui-row" style="gap:0.45rem">
+            <span class="ui-badge ui-badge-blue">{{ profile_user.get_role_display }}</span>
+            {% if profile_user.is_owner %}
+              <span class="ui-badge badge {{ profile_user.verification_status }}">{{ profile_user.get_verification_status_display }}</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ui-card-content">
+      <hr class="ui-separator" style="margin-top:0">
+      <dl class="ui-kv">
+        <div class="ui-kv-row"><dt>Username</dt><dd>{{ profile_user.username }}</dd></div>
+        <div class="ui-kv-row"><dt>Email</dt><dd>{{ profile_user.email }}</dd></div>
+        <div class="ui-kv-row"><dt>Contact number</dt><dd class="tabular">{{ profile_user.phone|default:"—" }}</dd></div>
+        {% if profile_user.is_owner %}
+          <div class="ui-kv-row"><dt>Business</dt><dd>{{ profile_user.business_name|default:"—" }}</dd></div>
+          <div class="ui-kv-row"><dt>Verification</dt><dd><span class="ui-badge badge {{ profile_user.verification_status }}">{{ profile_user.get_verification_status_display }}</span></dd></div>
+        {% endif %}
+        <div class="ui-kv-row"><dt>Member since</dt><dd class="tabular">{{ profile_user.date_joined|date:"M d, Y" }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="ui-card-footer">
+      <a class="ui-btn ui-btn-brand ui-btn-pill" href="{% url 'profile_edit' %}">Edit profile</a>
+      <a class="ui-btn ui-btn-secondary ui-btn-pill" href="{% url 'password_change' %}">Change password</a>
+    </div>
+  </div>
 </div>
-<dl>
-  <dt>Username</dt><dd>{{ profile_user.username }}</dd>
-  <dt>Email</dt><dd>{{ profile_user.email }}</dd>
-  <dt>Contact number</dt><dd>{{ profile_user.phone|default:"-" }}</dd>
-  {% if profile_user.is_owner %}<dt>Business</dt><dd>{{ profile_user.business_name }}</dd>
-  <dt>Verification</dt><dd><span class="badge {{ profile_user.verification_status }}">{{ profile_user.get_verification_status_display }}</span></dd>{% endif %}
-  <dt>Member since</dt><dd>{{ profile_user.date_joined|date:"M d, Y" }}</dd>
-</dl>
-<p style="margin-top:1.25rem"><a class="btn" href="{% url 'profile_edit' %}">Edit profile</a> <a class="btn sec" href="{% url 'password_change' %}">Change password</a></p></div>
 {% endblock %}

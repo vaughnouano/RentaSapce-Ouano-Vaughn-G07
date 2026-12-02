@@ -1,35 +1,162 @@
 {% extends "base.html" %}
-{% block title %}Admin Dashboard{% endblock %}
+{% block title %}Admin Dashboard - RentaSpace{% endblock %}
 {% block content %}
-<h1>Admin Dashboard</h1>
-<div class="grid">
-  <div class="card"><div class="muted">Business owners</div><div class="stat">{{ count_owners }}</div></div>
-  <div class="card"><div class="muted">Customers</div><div class="stat">{{ count_customers }}</div></div>
-  <div class="card"><div class="muted">Pending verification</div><div class="stat">{{ count_pending }}</div></div>
-  <div class="card"><div class="muted">Active listings</div><div class="stat">{{ count_items }}</div></div>
-  <div class="card"><div class="muted">Total bookings</div><div class="stat">{{ count_bookings }}</div></div>
+<div class="ui-page-header ui-animate-in">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p class="ui-page-subtitle">Platform overview, business owner verification queue, and booking activity.</p>
+  </div>
 </div>
-<div class="card" style="margin-top:1rem"><h2>Business verification queue</h2>
-{% if pending %}<table><tr><th>Business</th><th>Owner</th><th>Documents</th><th></th></tr>
-{% for o in pending %}<tr><td>{{ o.business_name }}</td><td>{{ o.display_name }}<br><span class="muted">{{ o.email }}</span></td>
-<td><a href="{% url 'verification_document' o.pk 'id' %}" target="_blank">Valid ID</a> · <a href="{% url 'verification_document' o.pk 'proof' %}" target="_blank">Proof of ownership</a></td>
-<td><div class="row">
-<form method="post" action="{% url 'verify_owner' o.pk 'approve' %}">{% csrf_token %}<button class="btn ok sm">Approve</button></form>
-<form method="post" action="{% url 'verify_owner' o.pk 'reject' %}">{% csrf_token %}<button class="btn bad sm">Reject</button></form></div></td></tr>{% endfor %}</table>
-{% else %}<p class="muted">No businesses awaiting review.</p>{% endif %}</div>
-<div class="card" style="margin-top:1rem"><h2>Recent users</h2><table><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th></tr>
-{% for u in recent_users %}<tr><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.get_role_display }}</td><td>{% if u.is_owner %}<span class="badge {{ u.verification_status }}">{{ u.get_verification_status_display }}</span>{% else %}-{% endif %}</td></tr>{% endfor %}</table></div>
-<div class="card" style="margin-top:1rem"><h2>Recent platform bookings</h2>
-{% if recent_bookings %}
-<table><tr><th>#</th><th>Item</th><th>Customer</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr>
-{% for b in recent_bookings %}<tr>
-  <td>#{{ b.pk }}</td>
-  <td>{{ b.item.title }}</td>
-  <td>{{ b.customer.display_name }}</td>
-  <td>{{ b.start_date }} to {{ b.end_date }}</td>
-  <td>&#8369;{{ b.total_price|floatformat:2 }}</td>
-  <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
-  <td><a class="btn sec sm" href="{% url 'booking_detail' b.pk %}">View</a></td>
-</tr>{% endfor %}</table>
-{% else %}<p class="muted" style="margin:0">No bookings yet.</p>{% endif %}</div>
+
+<section class="ui-grid ui-stagger" style="margin-bottom:1.5rem">
+  <div class="ui-card ui-stat-card">
+    <div class="ui-stat-label">Business owners</div>
+    <div class="ui-stat-value">{{ count_owners }}</div>
+  </div>
+  <div class="ui-card ui-stat-card">
+    <div class="ui-stat-label">Customers</div>
+    <div class="ui-stat-value">{{ count_customers }}</div>
+  </div>
+  <div class="ui-card ui-stat-card">
+    <div class="ui-stat-label">Pending verification</div>
+    <div class="ui-stat-value" style="color:{% if count_pending %}var(--warning){% else %}var(--foreground){% endif %}">{{ count_pending }}</div>
+  </div>
+  <div class="ui-card ui-stat-card">
+    <div class="ui-stat-label">Active listings</div>
+    <div class="ui-stat-value">{{ count_items }}</div>
+  </div>
+  <div class="ui-card ui-stat-card">
+    <div class="ui-stat-label">Total bookings</div>
+    <div class="ui-stat-value">{{ count_bookings }}</div>
+  </div>
+</section>
+
+<div class="ui-stack">
+  <section class="ui-card ui-card-table ui-animate-in">
+    <div class="ui-card-table-header">
+      <div>
+        <h2 class="ui-card-title">Business Verification Queue</h2>
+        <p class="ui-card-desc">Inspect submitted government IDs and inventory proof before approving listings.</p>
+      </div>
+    </div>
+    {% if pending %}
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr>
+            <th>Business</th>
+            <th>Owner</th>
+            <th>Documents</th>
+            <th style="text-align:right">Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for o in pending %}
+          <tr>
+            <td class="font-semibold">{{ o.business_name }}</td>
+            <td>
+              <div>{{ o.display_name }}</div>
+              <div class="muted text-xs">{{ o.email }}</div>
+            </td>
+            <td>
+              <div class="ui-row" style="gap:0.4rem">
+                <a class="ui-btn ui-btn-secondary ui-btn-sm" href="{% url 'verification_document' o.pk 'id' %}" target="_blank" rel="noopener">Valid ID</a>
+                <a class="ui-btn ui-btn-secondary ui-btn-sm" href="{% url 'verification_document' o.pk 'proof' %}" target="_blank" rel="noopener">Proof of ownership</a>
+              </div>
+            </td>
+            <td>
+              <div class="ui-row" style="justify-content:flex-end;gap:0.4rem">
+                <form method="post" action="{% url 'verify_owner' o.pk 'approve' %}">
+                  {% csrf_token %}
+                  <button class="ui-btn ui-btn-success ui-btn-sm" type="submit">Approve</button>
+                </form>
+                <form method="post" action="{% url 'verify_owner' o.pk 'reject' %}"
+                      data-confirm-title="Reject business verification?"
+                      data-confirm-body="This will mark {{ o.business_name|default:o.username }} as rejected and block them from publishing listings."
+                      data-confirm-label="Reject business"
+                      data-confirm-variant="ui-btn-destructive">
+                  {% csrf_token %}
+                  <button class="ui-btn ui-btn-destructive-soft ui-btn-sm" type="submit">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="ui-empty" style="padding:2rem 1.5rem">
+      <p style="margin:0">No businesses awaiting review right now.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="ui-card ui-card-table">
+    <div class="ui-card-table-header">
+      <div>
+        <h2 class="ui-card-title">Recent Users</h2>
+        <p class="ui-card-desc">Latest customer and business owner registrations.</p>
+      </div>
+    </div>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr><th>User</th><th>Email</th><th>Role</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+        {% for u in recent_users %}
+          <tr>
+            <td class="font-medium">{{ u.username }}</td>
+            <td class="muted">{{ u.email }}</td>
+            <td><span class="ui-badge">{{ u.get_role_display }}</span></td>
+            <td>
+              {% if u.is_owner %}
+                <span class="ui-badge badge {{ u.verification_status }}">{{ u.get_verification_status_display }}</span>
+              {% else %}
+                <span class="subtle">&mdash;</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ui-card ui-card-table">
+    <div class="ui-card-table-header">
+      <div>
+        <h2 class="ui-card-title">Recent Platform Bookings</h2>
+        <p class="ui-card-desc">Latest reservations across all verified storefronts.</p>
+      </div>
+    </div>
+    {% if recent_bookings %}
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr><th>#</th><th>Item</th><th>Customer</th><th>Dates</th><th>Total</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for b in recent_bookings %}
+          <tr>
+            <td class="tabular muted">#{{ b.pk }}</td>
+            <td class="font-medium">{{ b.item.title }}</td>
+            <td>{{ b.customer.display_name }}</td>
+            <td class="tabular">{{ b.start_date }} &ndash; {{ b.end_date }}</td>
+            <td class="tabular font-semibold">&#8369;{{ b.total_price|floatformat:2 }}</td>
+            <td><span class="ui-badge badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+            <td style="text-align:right"><a class="ui-btn ui-btn-secondary ui-btn-sm" href="{% url 'booking_detail' b.pk %}">View</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="ui-empty" style="padding:2rem 1.5rem">
+      <p style="margin:0">No bookings recorded yet.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}
