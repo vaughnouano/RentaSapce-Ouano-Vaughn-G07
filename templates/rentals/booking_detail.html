@@ -45,7 +45,7 @@
           {% csrf_token %}<input type="hidden" name="next" value="detail">
           <button class="btn ok" type="submit">Confirm</button>
         </form>
-        <form method="post" action="{% url 'booking_update_status' booking.pk 'reject' %}">
+        <form method="post" action="{% url 'booking_update_status' booking.pk 'reject' %}" onsubmit="return confirm('Reject reservation #{{ booking.pk }}?');">
           {% csrf_token %}<input type="hidden" name="next" value="detail">
           <button class="btn bad" type="submit">Reject</button>
         </form>
@@ -54,7 +54,7 @@
           {% csrf_token %}<input type="hidden" name="next" value="detail">
           <button class="btn ok" type="submit">Mark Completed</button>
         </form>
-        <form method="post" action="{% url 'booking_update_status' booking.pk 'cancel' %}">
+        <form method="post" action="{% url 'booking_update_status' booking.pk 'cancel' %}" onsubmit="return confirm('Cancel confirmed reservation #{{ booking.pk }}?');">
           {% csrf_token %}<input type="hidden" name="next" value="detail">
           <button class="btn bad" type="submit">Cancel</button>
         </form>

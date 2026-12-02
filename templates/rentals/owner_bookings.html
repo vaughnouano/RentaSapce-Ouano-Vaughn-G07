@@ -49,7 +49,7 @@
           <a class="btn sec sm" href="{% url 'booking_detail' b.pk %}">View</a>
           {% if b.status == 'pending' %}
             <form method="post" action="{% url 'booking_update_status' b.pk 'confirm' %}">{% csrf_token %}<button class="btn ok sm" type="submit">Confirm</button></form>
-            <form method="post" action="{% url 'booking_update_status' b.pk 'reject' %}">{% csrf_token %}<button class="btn bad sm" type="submit">Reject</button></form>
+            <form method="post" action="{% url 'booking_update_status' b.pk 'reject' %}" onsubmit="return confirm('Reject reservation #{{ b.pk }}?');">{% csrf_token %}<button class="btn bad sm" type="submit">Reject</button></form>
           {% elif b.status == 'confirmed' %}
             <form method="post" action="{% url 'booking_update_status' b.pk 'complete' %}">{% csrf_token %}<button class="btn ok sm" type="submit">Complete</button></form>
           {% endif %}

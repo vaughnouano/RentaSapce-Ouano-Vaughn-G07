@@ -3,6 +3,7 @@ from django.contrib.auth import logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import LoginView
+from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -43,7 +44,8 @@ def register(request):
     form = RegistrationForm(request.POST or None, request.FILES or None)
     if request.method == "POST":
         if form.is_valid():
-            user = form.save()
+            with transaction.atomic():
+                user = form.save()
             if user.is_owner:
                 messages.success(request, "Account created! Your business documents are pending admin review. You can log in now.")
             else:
@@ -123,16 +125,17 @@ def dashboard_customer(request):
 @role_required(User.Role.ADMIN)
 @require_POST
 def verify_owner(request, pk, action):
-    owner = get_object_or_404(User, pk=pk, role=User.Role.OWNER)
-    if action == "approve":
-        owner.verification_status = User.Verification.APPROVED
-        messages.success(request, f"{owner.business_name or owner.username} approved.")
-    elif action == "reject":
-        owner.verification_status = User.Verification.REJECTED
-        messages.success(request, f"{owner.business_name or owner.username} rejected.")
-    else:
+    if action not in {"approve", "reject"}:
         raise Http404
-    owner.save(update_fields=["verification_status"])
+    with transaction.atomic():
+        owner = get_object_or_404(User.objects.select_for_update(), pk=pk, role=User.Role.OWNER)
+        if action == "approve":
+            owner.verification_status = User.Verification.APPROVED
+            messages.success(request, f"{owner.business_name or owner.username} approved.")
+        else:
+            owner.verification_status = User.Verification.REJECTED
+            messages.success(request, f"{owner.business_name or owner.username} rejected.")
+        owner.save(update_fields=["verification_status"])
     return redirect("dashboard_admin")
 
 
