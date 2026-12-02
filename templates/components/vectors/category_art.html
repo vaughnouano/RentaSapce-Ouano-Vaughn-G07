@@ -1,0 +1,66 @@
+{% with cat=category_name|default:""|lower %}
+<div class="rs-cat-art{% if 'photo' in cat %} is-photo{% elif 'audio' in cat or 'sound' in cat %} is-audio{% elif 'party' in cat or 'event' in cat %} is-party{% elif 'tool' in cat %} is-tools{% elif 'camp' in cat or 'outdoor' in cat %} is-camp{% elif 'vehicle' in cat or 'transport' in cat %} is-vehicle{% endif %}">
+  {% if 'photo' in cat %}
+    <svg class="rs-cat-svg" width="88" height="68" viewBox="0 0 96 74" fill="none" aria-hidden="true">
+      <rect x="8" y="16" width="80" height="50" rx="12" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.4"/>
+      <path d="M26 16V10a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6" fill="#EFE8DA" stroke="#1D1D1F" stroke-width="2.4"/>
+      <rect x="10" y="34" width="76" height="4" fill="#61BB46"/>
+      <rect x="10" y="38" width="76" height="4" fill="#FDB827"/>
+      <rect x="10" y="42" width="76" height="4" fill="#E03A3E"/>
+      <circle cx="52" cy="41" r="16" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.4"/>
+      <circle cx="52" cy="41" r="10" fill="#009DDC" stroke="#1D1D1F" stroke-width="2"/>
+      <circle cx="48.5" cy="37.5" r="3" fill="#FFFDFA"/>
+      <circle cx="24" cy="27" r="3.5" fill="#F5821F"/>
+    </svg>
+  {% elif 'audio' in cat or 'sound' in cat %}
+    <svg class="rs-cat-svg" width="88" height="68" viewBox="0 0 96 74" fill="none" aria-hidden="true">
+      <rect x="22" y="8" width="52" height="60" rx="12" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.4"/>
+      <circle cx="48" cy="25" r="9" fill="#FDB827" stroke="#1D1D1F" stroke-width="2.2"/>
+      <circle cx="48" cy="25" r="3" fill="#1D1D1F"/>
+      <circle cx="48" cy="50" r="12" fill="#963D97" fill-opacity="0.22" stroke="#1D1D1F" stroke-width="2.2"/>
+      <circle cx="48" cy="50" r="5" fill="#1D1D1F"/>
+      <path d="M80 26c4 4 4 12 0 16" stroke="#F5821F" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M86 20c6 7 6 21 0 28" stroke="#009DDC" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M16 26c-4 4-4 12 0 16" stroke="#61BB46" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  {% elif 'party' in cat or 'event' in cat %}
+    <svg class="rs-cat-svg" width="92" height="68" viewBox="0 0 100 74" fill="none" aria-hidden="true">
+      <path d="M16 32 50 10l34 22H16Z" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M50 10 38 32h24L50 10Z" fill="#E03A3E" fill-opacity="0.85" stroke="#1D1D1F" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M22 32v32M78 32v32" stroke="#1D1D1F" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M12 64h76" stroke="#1D1D1F" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M24 38l8 8 8-8 8 8 8-8 8 8 8-8" fill="none" stroke="#FDB827" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="50" cy="8" r="3.5" fill="#61BB46" stroke="#1D1D1F" stroke-width="1.8"/>
+    </svg>
+  {% elif 'tool' in cat %}
+    <svg class="rs-cat-svg" width="88" height="68" viewBox="0 0 96 74" fill="none" aria-hidden="true">
+      <rect x="14" y="24" width="68" height="40" rx="9" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.4"/>
+      <path d="M34 24v-6a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6" stroke="#1D1D1F" stroke-width="2.4"/>
+      <rect x="16" y="40" width="64" height="5" fill="#F5821F"/>
+      <rect x="42" y="37" width="12" height="11" rx="3" fill="#FDB827" stroke="#1D1D1F" stroke-width="2.2"/>
+    </svg>
+  {% elif 'camp' in cat or 'outdoor' in cat %}
+    <svg class="rs-cat-svg" width="88" height="68" viewBox="0 0 96 74" fill="none" aria-hidden="true">
+      <circle cx="72" cy="18" r="8" fill="#FDB827"/>
+      <path d="M16 62 46 16l30 46H16Z" fill="#61BB46" fill-opacity="0.24" stroke="#1D1D1F" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M36 62 46 40l10 22H36Z" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.2" stroke-linejoin="round"/>
+    </svg>
+  {% elif 'vehicle' in cat or 'transport' in cat %}
+    <svg class="rs-cat-svg" width="90" height="68" viewBox="0 0 100 74" fill="none" aria-hidden="true">
+      <path d="M14 48V32a8 8 0 0 1 8-8h36l16 12h10a6 6 0 0 1 6 6v6a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4Z" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.4" stroke-linejoin="round"/>
+      <rect x="16" y="41" width="72" height="4" fill="#009DDC"/>
+      <circle cx="30" cy="54" r="8" fill="#FDB827" stroke="#1D1D1F" stroke-width="2.4"/>
+      <circle cx="72" cy="54" r="8" fill="#FDB827" stroke="#1D1D1F" stroke-width="2.4"/>
+    </svg>
+  {% else %}
+    <svg class="rs-cat-svg" width="82" height="68" viewBox="0 0 90 74" fill="none" aria-hidden="true">
+      <rect x="17" y="18" width="56" height="44" rx="10" fill="#FFFDFA" stroke="#1D1D1F" stroke-width="2.4"/>
+      <rect x="19" y="34" width="52" height="4" fill="#61BB46"/>
+      <rect x="19" y="38" width="52" height="4" fill="#FDB827"/>
+      <rect x="19" y="42" width="52" height="4" fill="#009DDC"/>
+      <path d="M45 18v44" stroke="#1D1D1F" stroke-width="2.2"/>
+    </svg>
+  {% endif %}
+  <span class="rs-cat-label">{{ category_name }}</span>
+</div>
+{% endwith %}

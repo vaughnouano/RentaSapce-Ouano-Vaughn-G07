@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}RentaSpace{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
 <header class="ui-nav">
+  <div class="ui-rainbow-bar" aria-hidden="true"></div>
   <div class="ui-nav-in">
     <a class="ui-brand" href="{% url 'home' %}">
-      <span class="ui-brand-mark" aria-hidden="true">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5Z"/></svg>
-      </span>
+      {% include "components/vectors/logo_mark.html" with size="32" uid="nav" %}
       <span>RentaSpace</span>
     </a>
 
@@ -116,7 +116,10 @@
 
 <footer class="ui-footer">
   <div class="ui-footer-in">
-    <span><strong>RentaSpace</strong> &middot; The marketplace built specifically for rentals.</span>
+    <span class="ui-row" style="gap:0.55rem">
+      <span class="ui-rainbow-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
+      <span><strong>RentaSpace</strong> &middot; The marketplace built specifically for rentals.</span>
+    </span>
     <span>Local Verified Storefronts &middot; Real-Time Availability</span>
   </div>
 </footer>
