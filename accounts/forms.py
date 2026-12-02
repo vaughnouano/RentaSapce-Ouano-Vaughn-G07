@@ -2,17 +2,11 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
 from .models import User
-
-MAX_UPLOAD = 5 * 1024 * 1024
-ALLOWED_EXT = {"pdf", "jpg", "jpeg", "png"}
+from .validators import validate_document_upload, validate_image_upload
 
 
 def validate_document(f):
-    ext = f.name.rsplit(".", 1)[-1].lower() if "." in f.name else ""
-    if ext not in ALLOWED_EXT:
-        raise forms.ValidationError("Upload a PDF, JPG or PNG file.")
-    if f.size > MAX_UPLOAD:
-        raise forms.ValidationError("File is too large (max 5 MB).")
+    return validate_document_upload(f)
 
 
 def _email_taken(email, exclude_pk=None):
@@ -110,7 +104,4 @@ class ProfileForm(forms.ModelForm):
         return email
 
     def clean_profile_photo(self):
-        photo = self.cleaned_data.get("profile_photo")
-        if photo and hasattr(photo, "size") and photo.size > MAX_UPLOAD:
-            raise forms.ValidationError("Image is too large (max 5 MB).")
-        return photo
+        return validate_image_upload(self.cleaned_data.get("profile_photo"))
