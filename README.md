@@ -20,7 +20,7 @@ Rental business owners today juggle Google Calendar, Facebook Marketplace and Me
 > **This repository covers Phase 1, Phase 2 & Phase 3:**
 > - **Phase 1:** Project setup and the **Account Feature** (registration, login/logout, role-based dashboards, profile, and business owner verification).
 > - **Phase 2 (Core Feature Vertical Slice):** **Rental Listings & Booking System with Live Availability** — branded storefronts, rental item CRUD, keyword/category/location search & browse, date-based reservations, live availability checking, and automated double-booking prevention.
-> - **Phase 3 (Hardening):** Server-side form & image byte validation, atomic row-locked booking transactions, `ProtectedError` delete guards, custom 403/404/500 error pages, strict `.env` secret & debug controls, database `CheckConstraint`s, and automated hardening tests.
+> - **Phase 3 (Hardening & UI/UX Polish):** Server-side form & image byte validation, atomic row-locked booking transactions, `ProtectedError` delete guards, custom 403/404/500 error pages, strict `.env` secret & debug controls, database `CheckConstraint`s, 38 automated tests, plus a complete frontend redesign using shadcn/ui components, Apple HIG principles, a warm off-white Oatside-inspired theme with retro 6-color Apple rainbow accents, custom RentaSpace mascot & category vector art, and smooth spring animations.
 
 ---
 
@@ -251,10 +251,23 @@ rentaspace/
 ├── rentals/                   # Core rental listings, storefronts & booking app
 │   ├── models.py · forms.py · views.py · urls.py
 │   └── admin.py · tests.py · migrations/
-├── docs/                      # PD2 & PD3 reports
+├── docs/                      # PD2 & PD3 completion/hardening reports
 ├── templates/                 # base, home, 403, 404, 500, accounts/, rentals/
-└── static/css/style.css
+│   └── components/            #   shadcn field/AlertDialog partials & SVG vectors/
+└── static/
+    ├── css/style.css          # Warm off-white Oatside × Retro Apple × shadcn/ui styles
+    ├── js/ui.js               # AlertDialog, parallax, card tilt, KPI count-up & price preview
+    └── img/favicon.svg        # Custom RentaSpace retro-rainbow house-key icon
 ```
+
+---
+
+## Frontend UI/UX Design System (Phase 3 Appended)
+
+- **shadcn/ui Component Primitives:** Consistent Cards, Buttons, Status Dot Badges, Tables, Avatars, Empty States, iOS Switches, Apple Segmented Controls, Dismissible Alerts, and accessible `AlertDialog` modals across all 25 server-rendered templates.
+- **Warm Off-White × Retro Apple × Oatside Aesthetic:** Signature warm off-white canvas (`#F6F2EA`) with warm porcelain cards (`#FFFDFA`), frosted-glass sticky navigation, and 1977 six-color Apple rainbow accents (`#61BB46`, `#FDB827`, `#F5821F`, `#E03A3E`, `#963D97`, `#009DDC`).
+- **Custom Vector Branding & Mascot:** Bespoke RentaSpace rainbow house-key logo & favicon, animated Oatside-inspired **RentaBear** mascot (landing hero, peeking auth cards, empty/404 states), and custom pastel vector illustrations for every rental category.
+- **Fluid Motion & Accessibility:** Spring entrance animations, floating/waving/blinking SVG motion, continuous category marquee, hero mouse parallax, 3D micro-tilt spotlight cards, animated KPI counters, live booking subtotal preview, and full `prefers-reduced-motion` support.
 
 ---
 
